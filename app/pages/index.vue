@@ -1,6 +1,7 @@
 <template>
   <div>
     <HomeHero />
+    <ToolMarquee />
     <HomeProjects />
     <HomeAbout />
     <HomeExperience />

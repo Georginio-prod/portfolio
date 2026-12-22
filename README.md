@@ -22,7 +22,7 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 
 ## ✨ Fonctionnalités
 
-- **Page d'accueil** en sections : héros, projets (réalisations principales, produits en développement, projets d'apprentissage), à propos, parcours, contact.
+- **Page d'accueil** en sections : héros, bandeau défilant des outils (logos, nom au survol), projets (réalisations principales, produits en développement, projets d'apprentissage), à propos, parcours, contact.
 - **Pages de détail par projet** (`/projects/:id`) : description longue, contexte, stack complète, galerie de captures (desktop + mobile), lien vers la démo.
 - **Bilinguisme** avec `@nuxtjs/i18n` : sélecteur de langue, choix mémorisé dans un cookie et **restauré avant le rendu** (aucun « flash » ni erreur d'hydratation).
 - **Thème clair / sombre** (Nuxt UI + `colorMode`).
@@ -60,6 +60,7 @@ portfolio/
 │   │   ├── WaveField.vue        # Vagues animées (canvas)
 │   │   ├── KineticText.vue      # Titre animé mot par mot ou lettre par lettre
 │   │   ├── ScrubbedText.vue     # Paragraphe qui s'éclaire au scroll
+│   │   ├── ToolMarquee.vue      # Bandeau défilant des logos d'outils
 │   │   ├── ProjectCard.vue      # Projet principal (carte empilée au scroll)
 │   │   ├── ProjectTile.vue      # Autre projet (vignette)
 │   │   ├── ProjectCover.vue     # Image d'un projet, avec solution de repli
@@ -74,11 +75,14 @@ portfolio/
 │   ├── plugins/
 │   │   ├── restore-locale.ts    # Restaure la langue depuis le cookie (SSR + client)
 │   │   └── reveal.ts            # Directive v-reveal
-│   └── utils/motion.ts          # Aides communes aux animations
+│   └── utils/
+│       ├── tools.ts             # Outils et compétences du bandeau (nom + logo)
+│       └── motion.ts            # Aides communes aux animations
 ├── i18n/locales/{en,fr}.json    # Tous les textes traduits
 ├── public/
 │   ├── cv/                      # CV PDF (FR / EN)
 │   ├── projects/                # Captures d'écran des projets
+│   ├── logos/                   # Logos des outils (SVG)
 │   └── profile.jpg, profile-cutout.webp
 └── scripts/generate_cv_assets.py  # Génère les CV PDF
 ```
@@ -124,6 +128,7 @@ python scripts/generate_cv_assets.py
 |---|---|
 | Projets (liens, stack, captures) | `app/composables/useProjects.ts` |
 | Textes (FR / EN) | `i18n/locales/fr.json`, `i18n/locales/en.json` |
+| Outils du bandeau | `app/utils/tools.ts` et `public/logos/` |
 | Palette, polices | `app/assets/css/main.css` (et `nuxt.config.ts` pour les polices) |
 | Méta SEO, titre, Open Graph | `nuxt.config.ts` |
 | Photo de profil | `public/profile-cutout.webp` (site, détourée), `public/profile.jpg` (partage Open Graph) |

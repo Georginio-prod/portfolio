@@ -28,6 +28,9 @@
       "Fiabilité"
     ]
   },
+  "tools": {
+    "label": "Outils et compétences"
+  },
   "projects": {
     "heading": "Ce que j'ai construit",
     "subtitle": "Des projets menés en équipe ou pour des clients, puis mes propres produits et mes exercices.",

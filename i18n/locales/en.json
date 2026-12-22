@@ -28,6 +28,9 @@
       "Reliability"
     ]
   },
+  "tools": {
+    "label": "Tools and skills"
+  },
   "projects": {
     "heading": "What I've built",
     "subtitle": "Work done in a team or for clients, then my own products and practice projects.",
