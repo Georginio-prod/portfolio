@@ -48,14 +48,26 @@ const { t } = useI18n()
   position: relative;
 }
 
+/* Logos are grey until the pointer brings out their own colours. */
 .tool img {
+  --own-colors: grayscale(0) brightness(1);
+
+  filter: grayscale(1) brightness(var(--grey-brightness, 0.75));
   height: 3rem;
   object-fit: contain;
-  transition: transform 500ms var(--ease-out);
+  opacity: 0.55;
+  transition: transform 500ms var(--ease-out), filter 350ms ease, opacity 350ms ease;
   width: 3rem;
 }
 
-html.dark .is-monochrome {
+/* Dark blues would sink into the dark page once grey. */
+html.dark .tool img {
+  --grey-brightness: 1.5;
+}
+
+html.dark .tool .is-monochrome {
+  --own-colors: invert(1);
+
   filter: invert(1);
 }
 
@@ -72,6 +84,8 @@ html.dark .is-monochrome {
 }
 
 .tool:hover img {
+  filter: var(--own-colors);
+  opacity: 1;
   transform: translateY(-0.625rem) scale(1.15);
 }
 
@@ -84,15 +98,18 @@ html.dark .is-monochrome {
   to { transform: translateX(-100%); }
 }
 
-/* Without a pointer nothing can be hovered: the names stay under the logos. */
+/* Without a pointer nothing can be hovered: names and colours are always shown. */
 @media (hover: none) {
   .tool {
     gap: 0.75rem;
     padding-block: 1.75rem;
   }
 
-  .tool img {
+  .tool img,
+  html.dark .tool img {
+    filter: var(--own-colors);
     height: 2.5rem;
+    opacity: 1;
     width: 2.5rem;
   }
 

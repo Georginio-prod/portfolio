@@ -22,7 +22,7 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 
 ## ✨ Fonctionnalités
 
-- **Page d'accueil** en sections : héros, bandeau défilant des outils (logos, nom au survol), projets (réalisations principales, produits en développement, projets d'apprentissage), à propos, parcours, contact.
+- **Page d'accueil** en sections : héros, bandeau défilant des outils (logos gris, couleur et nom au survol), projets (réalisations principales, produits en développement, projets d'apprentissage), à propos, parcours, contact.
 - **Pages de détail par projet** (`/projects/:id`) : description longue, contexte, stack complète, galerie de captures (desktop + mobile), lien vers la démo.
 - **Bilinguisme** avec `@nuxtjs/i18n` : sélecteur de langue, choix mémorisé dans un cookie et **restauré avant le rendu** (aucun « flash » ni erreur d'hydratation).
 - **Thème clair / sombre** (Nuxt UI + `colorMode`).
