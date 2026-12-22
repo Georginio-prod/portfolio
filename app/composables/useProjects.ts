@@ -62,6 +62,30 @@ const projectMeta: Record<string, ProjectMeta> = {
       '/projects/cnc/preview-contract-management.png'
     ]
   },
+  'trader-gnc': {
+    url: 'https://trader.globeandcitizen.com/',
+    icon: 'i-lucide-chart-candlestick',
+    group: 'featured',
+    cover: '/projects/trader-gnc/cover.webp',
+    stack: ['Vue.js', 'TypeScript', 'Nuxt UI', 'Node.js', 'Viem', 'Polymarket API'],
+    gallery: [
+      '/projects/trader-gnc/preview-scores.webp',
+      '/projects/trader-gnc/preview-mobile.webp',
+      '/projects/trader-gnc/preview-market.webp'
+    ]
+  },
+  gnc: {
+    url: 'https://globeandcitizen.com/',
+    icon: 'i-lucide-newspaper',
+    group: 'featured',
+    cover: '/projects/gnc/cover.webp',
+    stack: ['Vue.js', 'TypeScript', 'Tailwind CSS', 'Go', 'PostgreSQL', 'Redis', 'Web3'],
+    gallery: [
+      '/projects/gnc/preview-predictions.webp',
+      '/projects/gnc/preview-mobile.webp',
+      '/projects/gnc/preview-article.webp'
+    ]
+  },
   nova: {
     url: 'https://novagraphikvisu.com/',
     icon: 'i-lucide-palette',

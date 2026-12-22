@@ -57,6 +57,22 @@
         "background": "The CNC Portal gives entrepreneurs a way to create and run Crypto Native Corporations — companies that are distributed from day one and use cryptocurrency for both payments and governance. I work on the platform as part of the development team, on feature integration between the Vue front end, the Node backend and the smart contracts: wallet connection, treasury views, member management and on-chain voting. The hard part is making blockchain mechanics feel like an ordinary web app: signing a transaction should read as clearly as submitting a form."
       },
       {
+        "id": "trader-gnc",
+        "title": "Trader GNC",
+        "description": "Trading interface for Polymarket prediction markets, connected to the Globe & Citizen news site. I build features on the Vue front end and the Node API, including the page that scores journalists.",
+        "status": "In progress",
+        "note": "Anyone can browse the markets; trading requires a wallet.",
+        "background": "Trader GNC lets people follow Polymarket prediction markets, place orders from their own wallet, and group several markets in a worksheet. I am part of the development team, on both the Vue front end and the Node API. In particular, I worked on the public page that scores journalists: one score for how accurate their predictions are against the market, another for their trading results, and an average of the two. The hard part is keeping those numbers fair: a missing score stays empty instead of counting as zero, so nobody is penalized for publishing without trading, or the other way round."
+      },
+      {
+        "id": "gnc",
+        "title": "Globe & Citizen",
+        "description": "News site where authors back their analysis with prediction markets. I built the link between a journalist’s account and the wallet they trade with.",
+        "status": "In production",
+        "note": "Articles are free to read, no account needed.",
+        "background": "On Globe & Citizen, every published prediction takes a position on a Polymarket market, with the analysis behind it. I work with the team on the Vue front end and the Go API. I built wallet linking: a journalist proves an address is theirs by signing a message, unlinks it whenever they want, and moves between Trader GNC and Globe & Citizen without losing their page. Trader GNC can then compare published predictions with the positions actually taken. The main constraint was security: the API verifies every signature, and the page only sends people back to approved sites."
+      },
+      {
         "id": "nova",
         "title": "Nova Graphik Visu",
         "description": "Showcase website for the Nova Graphik creative agency: services, portfolio, and team presentation.",

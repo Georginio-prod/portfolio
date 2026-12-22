@@ -57,6 +57,22 @@
         "background": "Le CNC Portal permet à des entrepreneurs de créer et gérer des Crypto Native Corporations — des sociétés distribuées dès le premier jour, qui utilisent la cryptomonnaie à la fois pour les paiements et la gouvernance. J'y travaille au sein de l'équipe de développement, sur l'intégration des fonctionnalités entre le front Vue, le backend Node et les smart contracts : connexion du wallet, vues de trésorerie, gestion des membres et vote on-chain. La difficulté est de rendre la mécanique blockchain aussi naturelle qu'une application web ordinaire : signer une transaction doit se lire aussi clairement qu'envoyer un formulaire."
       },
       {
+        "id": "trader-gnc",
+        "title": "Trader GNC",
+        "description": "Interface de trading sur les marchés de prédiction Polymarket, reliée au média Globe & Citizen. J'y développe des fonctionnalités sur le front Vue et l'API Node, dont la page qui note les journalistes.",
+        "status": "En cours",
+        "note": "Les marchés se consultent librement ; il faut un wallet pour trader.",
+        "background": "Trader GNC permet de suivre les marchés de prédiction Polymarket, de passer des ordres depuis son wallet et de regrouper plusieurs marchés dans une feuille de travail. Je fais partie de l'équipe de développement, sur le front Vue comme sur l'API Node. J'ai notamment travaillé sur la page publique qui note les journalistes : un score pour la justesse de leurs prédictions face au marché, un autre pour leurs résultats de trading, et une moyenne des deux. La difficulté est de rendre ces chiffres justes : un score manquant reste vide au lieu de compter zéro, pour ne pas pénaliser quelqu'un qui publie sans trader, ou l'inverse."
+      },
+      {
+        "id": "gnc",
+        "title": "Globe & Citizen",
+        "description": "Média en ligne où les auteurs appuient leurs analyses sur des marchés de prédiction. J'ai développé la liaison entre le compte d'un journaliste et son wallet de trading.",
+        "status": "En production",
+        "note": "Les articles se lisent librement, sans compte.",
+        "background": "Sur Globe & Citizen, chaque prédiction publiée prend position sur un marché Polymarket, avec l'analyse qui la justifie. J'interviens dans l'équipe sur le front Vue et sur l'API en Go. J'ai développé la liaison du wallet : un journaliste prouve que l'adresse lui appartient en signant un message, la délie quand il le souhaite, et passe de Trader GNC à Globe & Citizen sans perdre sa page. Trader GNC peut ainsi rapprocher les prédictions publiées des positions réellement prises. La contrainte principale était la sécurité : l'API vérifie chaque signature, et la page ne renvoie que vers des sites autorisés."
+      },
+      {
         "id": "nova",
         "title": "Nova Graphik Visu",
         "description": "Site vitrine de l'agence créative Nova Graphik : services, portfolio et présentation de l'équipe.",
