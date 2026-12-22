@@ -1,59 +1,25 @@
 {
   "hero": {
-    "greeting": "Hi",
-    "namePrefix": "I'm",
     "name": "Komla Etonam Georges EKLOU",
-    "role": "Full Stack Web & Web3 Developer",
-    "bio": "Computer Science graduate from {university} specializing in {focus}. I build reliable web products, decentralized integrations, and polished interfaces for teams and people with ambitious ideas.",
-    "bioUniversity": "UCAO / UUT",
-    "bioFocus": "full-stack web development and Web3",
-    "skillsTitle": "Technical Skills",
-    "focusTitle": "Focus Areas",
-    "tagline": "I enjoy turning complex ideas into clean, reliable products at the intersection of web, blockchain, and user experience.",
-    "ctaProjects": "View selected work",
-    "ctaContact": "Contact me",
-    "ctaCv": "Download CV",
+    "role": "Full-stack web and Web3 developer in Lomé, Togo",
+    "statement": "I make technical systems feel clear, dependable, and ready for real people to use.",
+    "ctaProjects": "See my projects",
+    "ctaCv": "Download my CV",
     "cvFrench": "French CV",
     "cvEnglish": "English CV",
-    "basedIn": "Based in",
-    "location": "Lomé, Togo",
-    "openToWork": "Available for opportunities"
+    "availability": "Available for freelance or full-time work, including remote."
   },
-  "portfolio": {
-    "availability": "Open to ambitious opportunities",
-    "heroContext": "Lomé · available remotely",
-    "heroStatement": "I make technical systems feel clear, dependable, and ready for real people to use.",
-    "scroll": "Explore the work",
-    "projectsCount": "projects in the archive",
-    "projectsHeading": "Work with a point of view.",
-    "projectSelector": "Choose a project",
-    "trajectoryHeading": "The path is part of the practice.",
-    "contactLead": "Have a product worth building?"
-  },
-  "focusAreas": [
-    {
-      "title": "Web Products",
-      "description": "Full-stack products with Vue, Nuxt, and React"
-    },
-    {
-      "title": "Web3 Integrations",
-      "description": "DApps, smart contracts & decentralized integrations"
-    },
-    {
-      "title": "Interface Engineering",
-      "description": "Pixel-perfect, responsive & accessible interfaces"
-    }
-  ],
   "about": {
-    "label": "About",
     "heading": "A developer who builds with care.",
     "p1": "With a {degree} (application development specialization), I build web and Web3 applications with Vue, Nuxt, and React.",
     "p1Degree": "Bachelor's in Computer Science",
     "p2": "I am continuously expanding my knowledge of {devops}, cloud, and cybersecurity (SysOps / SecOps).",
     "p2Devops": "DevOps",
+    "locationLabel": "City",
     "location": "Lomé, Togo",
-    "languages": "French · English (B1)",
-    "phone": "+228 98 93 85 55",
+    "languagesLabel": "Languages",
+    "languages": "French, English (B1)",
+    "softSkillsLabel": "Strengths",
     "softSkills": [
       "Rigor",
       "Curiosity",
@@ -62,34 +28,25 @@
       "Reliability"
     ]
   },
-  "skillGroups": [
-    {
-      "title": "Frontend",
-      "items": ["HTML / CSS", "JavaScript", "TypeScript", "Vue.js", "Nuxt.js", "React", "Tailwind CSS"]
-    },
-    {
-      "title": "Backend & tools",
-      "items": ["Node.js", "Express", "REST APIs", "MongoDB", "Firebase", "Docker", "Linux", "Git / GitHub", "Git Flow"]
-    },
-    {
-      "title": "Web3 & product",
-      "items": ["Blockchain", "Solidity", "Hardhat", "Smart-contract integration", "Figma", "UI/UX"]
-    }
-  ],
   "projects": {
-    "label": "Projects",
-    "heading": "What I'm working on.",
-    "subtitle": "Selected professional work, personal products, and technical exercises.",
-    "filters": {
-      "featured": "Selected work",
-      "all": "All projects",
-      "learning": "Learning projects"
-    },
-    "filterLabel": "Project filters",
+    "heading": "What I've built",
+    "subtitle": "Work done in a team or for clients, then my own products and practice projects.",
+    "productsHeading": "My products in development",
+    "learningHeading": "Practice projects",
+    "viewProject": "View project",
+    "visit": "Visit {host}",
+    "coverAlt": "Screenshot of {title}",
+    "previewAlt": "{title}, preview {number}",
+    "background": "Context & contribution",
+    "previews": "Screenshots",
+    "statusLabel": "Status",
+    "stackLabel": "Technical stack",
+    "backToProjects": "All projects",
     "prev": "Previous project",
     "next": "Next project",
-    "visit": "Visit Project",
-    "loading": "Loading preview…",
+    "projectNavigation": "Project navigation",
+    "ctaHeading": "Interested in working together?",
+    "ctaButton": "Contact me",
     "items": [
       {
         "id": "cnc",
@@ -179,24 +136,10 @@
         "note": "All of my published Frontend Mentor solutions.",
         "background": "A collection of my published Frontend Mentor solutions. Each one starts from a professional design file and ends at a build that has to match it: responsive at every breakpoint, accessible, and written to be read. It is where I practise the fundamentals that the client work then relies on."
       }
-    ],
-    "viewProject": "View project",
-    "viewWebsite": "View website",
-    "viewCode": "View code",
-    "background": "Context & contribution",
-    "previews": "Static previews",
-    "caseStudy": "Case study",
-    "projectIndex": "Project {current} of {total}",
-    "projectNavigation": "Project navigation",
-    "statusLabel": "Status",
-    "stackLabel": "Technical stack",
-    "backToProjects": "All projects",
-    "ctaHeading": "Interested in working together?",
-    "ctaButton": "Contact me"
+    ]
   },
   "experience": {
-    "label": "Experience",
-    "heading": "My professional journey.",
+    "heading": "Work experience",
     "items": [
       {
         "period": "Since May 2025",
@@ -251,8 +194,7 @@
     ]
   },
   "education": {
-    "label": "Education",
-    "heading": "Degrees & studies.",
+    "heading": "Education",
     "items": [
       {
         "period": "Nov 2021 – Jul 2024",
@@ -272,26 +214,25 @@
     ]
   },
   "contact": {
-    "label": "Connect",
-    "heading": "Let's stay in touch.",
-    "subtitle": "Available for freelance, full-time and collaborative opportunities. I usually reply within 24–48 hours.",
-    "emailLabel": "Email",
-    "phoneLabel": "Phone",
-    "githubLabel": "GitHub",
-    "linkedinLabel": "LinkedIn"
+    "heading": "Let's talk about your project",
+    "subtitle": "Freelance, full-time or collaboration: write to me, I usually reply within 24 to 48 hours.",
+    "phoneLabel": "Phone"
   },
   "footer": {
-    "role": "Full Stack Web & Web3 Developer"
+    "role": "full-stack web and Web3 developer"
   },
   "switcher": {
     "label": "Change language"
+  },
+  "theme": {
+    "toggle": "Switch between light and dark mode"
   },
   "navigation": {
     "label": "Portfolio navigation",
     "skip": "Skip to content",
     "menu": "Menu",
-    "home": "Home",
-    "work": "Work",
+    "work": "Projects",
+    "about": "About",
     "experience": "Experience",
     "contact": "Contact"
   }

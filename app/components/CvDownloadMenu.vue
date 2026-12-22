@@ -1,37 +1,73 @@
 <script setup lang="ts">
 const { t } = useI18n()
+
+const resumes = computed(() => [
+  { label: t('hero.cvFrench'), fileName: 'CV_Komla_Etonam_Georges_EKLOU_FR.pdf' },
+  { label: t('hero.cvEnglish'), fileName: 'CV_Komla_Etonam_Georges_EKLOU_EN.pdf' }
+])
 </script>
 
 <template>
-  <details class="cv-download-menu group relative">
-    <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-accented px-6 py-3 text-sm font-semibold text-highlighted transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-      <UIcon name="i-lucide-download" class="size-4" />
+  <details class="cv-menu">
+    <summary class="button button-outline">
       {{ t('hero.ctaCv') }}
-      <UIcon name="i-lucide-chevron-down" class="size-4 transition-transform duration-200 group-open:rotate-180" />
+      <UIcon name="i-lucide-chevron-down" class="cv-menu-chevron size-5" />
     </summary>
-    <div class="absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-default bg-elevated p-1 shadow-xl">
-      <a
-        href="/cv/CV_Komla_Etonam_Georges_EKLOU_FR.pdf"
-        download="CV_Komla_Etonam_Georges_EKLOU_FR.pdf"
-        class="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-highlighted transition-colors hover:bg-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-file-text" class="size-4 text-primary" />
-          {{ t('hero.cvFrench') }}
-        </span>
-        <UIcon name="i-lucide-download" class="size-4 text-dimmed" />
-      </a>
-      <a
-        href="/cv/CV_Komla_Etonam_Georges_EKLOU_EN.pdf"
-        download="CV_Komla_Etonam_Georges_EKLOU_EN.pdf"
-        class="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium text-highlighted transition-colors hover:bg-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <span class="flex items-center gap-2">
-          <UIcon name="i-lucide-file-text" class="size-4 text-primary" />
-          {{ t('hero.cvEnglish') }}
-        </span>
-        <UIcon name="i-lucide-download" class="size-4 text-dimmed" />
+    <div class="cv-menu-list">
+      <a v-for="resume in resumes" :key="resume.fileName" :href="`/cv/${resume.fileName}`" :download="resume.fileName">
+        {{ resume.label }}
+        <UIcon name="i-lucide-download" class="size-5" />
       </a>
     </div>
   </details>
 </template>
+
+<style scoped>
+.cv-menu {
+  position: relative;
+}
+
+.cv-menu summary {
+  list-style: none;
+}
+
+.cv-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.cv-menu-chevron {
+  transition: transform 160ms ease;
+}
+
+.cv-menu[open] .cv-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.cv-menu-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  left: 0;
+  margin-top: 0.375rem;
+  min-width: 100%;
+  overflow: hidden;
+  position: absolute;
+  top: 100%;
+  z-index: 10;
+}
+
+.cv-menu-list a {
+  align-items: center;
+  display: flex;
+  font-weight: 550;
+  gap: 1.5rem;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  white-space: nowrap;
+}
+
+.cv-menu-list a:hover {
+  background: var(--surface-raised);
+}
+</style>

@@ -1,11 +1,11 @@
 export default defineAppConfig({
   ui: {
-    // Two-color harmony: a single blue accent on a cool neutral (zinc) base.
-    // Blue's cool undertone sits naturally against zinc's greys.
+    // The site's own palette lives in main.css; these are the closest Tailwind
+    // colours, for the parts Nuxt UI draws itself.
     colors: {
-      primary: 'blue',
-      secondary: 'blue',
-      neutral: 'zinc'
+      primary: 'teal',
+      secondary: 'amber',
+      neutral: 'slate'
     }
   }
 })

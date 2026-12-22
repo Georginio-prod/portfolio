@@ -1,42 +1,58 @@
 // Single source of truth for the project list.
 //
-// The landing carousel and the /projects/:id detail pages both read from here,
-// so a project only ever has to be declared once. Links / icons / tags / stack
-// are language-agnostic (proper names don't translate); the prose (title,
+// The home page and the /projects/:id detail pages both read from here, so a
+// project only ever has to be declared once. Links / icons / stack are
+// language-agnostic (proper names don't translate); the prose (title,
 // description, status, note, background) comes from the locale files and is
-// merged in by id.
+// merged in by id. The order is the one of the locale files.
 
-export interface ProjectMeta {
+/** Where the project appears on the home page. */
+export type ProjectGroup = 'featured' | 'product' | 'learning'
+
+const PROJECT_ACCENTS = ['aqua', 'azure', 'sun'] as const
+export type ProjectAccent = typeof PROJECT_ACCENTS[number]
+
+interface ProjectMeta {
   url: string
   icon: string
-  tags: string[]
-  online: boolean
-  wip?: boolean
-  /** Overrides the generated screenshot when there is no live site to shoot. */
+  group: ProjectGroup
+  /** Local picture; a generated screenshot of the live site replaces it if it fails. */
   cover?: string
-  /** Full tech stack, shown on the detail page under the description. */
   stack: string[]
-  /** Explicit "Static previews" images; falls back to generated screenshots. */
+  /** Explicit preview images; falls back to generated screenshots. */
   gallery?: string[]
 }
 
-export interface Project extends ProjectMeta {
+interface ProjectPreview {
+  source: string
+  isMobile: boolean
+}
+
+export interface Project {
   id: string
   title: string
   description: string
   status: string
   note: string
   background: string
+  url: string
+  host: string
+  icon: string
+  group: ProjectGroup
+  /** Colour of the glow around the project. */
+  accent: ProjectAccent
+  stack: string[]
+  /** Candidate cover pictures, best one first. */
+  coverSources: string[]
+  previews: ProjectPreview[]
 }
 
 const projectMeta: Record<string, ProjectMeta> = {
   cnc: {
     url: 'https://app.cncportal.io/login',
     icon: 'i-lucide-building-2',
-    tags: ['Vue', 'Team', 'Pro'],
-    online: true,
-    wip: true,
-    cover: '/projects/cnc/cover.png',
+    group: 'featured',
+    cover: '/projects/cnc/cover.webp',
     stack: ['Vue.js', 'TypeScript', 'Solidity', 'Web3', 'Tailwind CSS', 'Node.js', 'Git'],
     gallery: [
       '/projects/cnc/preview-desktop.png',
@@ -49,9 +65,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   nova: {
     url: 'https://novagraphikvisu.com/',
     icon: 'i-lucide-palette',
-    tags: ['Nuxt', 'Landing', 'Pro'],
-    online: true,
-    cover: '/projects/nova/cover.png',
+    group: 'featured',
+    cover: '/projects/nova/cover.webp',
     stack: ['Nuxt.js', 'Vue.js', 'TypeScript', 'Tailwind CSS', 'SEO'],
     gallery: [
       '/projects/nova/preview-desktop.png',
@@ -62,9 +77,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   designer: {
     url: 'https://my-portfolio-production-e928.up.railway.app/',
     icon: 'i-lucide-pen-tool',
-    tags: ['Portfolio', 'Design', 'Pro'],
-    online: true,
-    cover: '/projects/designer/cover.png',
+    group: 'featured',
+    cover: '/projects/designer/cover.webp',
     stack: ['Nuxt.js', 'Vue.js', 'Tailwind CSS', 'Railway'],
     gallery: [
       '/projects/designer/preview-desktop.png',
@@ -74,9 +88,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   orga: {
     url: 'https://www.orga-africa.com/',
     icon: 'i-lucide-store',
-    tags: ['Nuxt', 'Landing', 'Pro'],
-    online: true,
-    cover: '/projects/orga/cover.png',
+    group: 'featured',
+    cover: '/projects/orga/cover.webp',
     stack: ['Nuxt.js', 'Vue.js', 'TypeScript', 'Tailwind CSS', 'Node.js'],
     gallery: [
       '/projects/orga/preview-desktop.png',
@@ -87,35 +100,27 @@ const projectMeta: Record<string, ProjectMeta> = {
   pulse: {
     url: 'https://pulse-score-two.vercel.app/',
     icon: 'i-lucide-activity',
-    tags: ['Vue', 'App', 'WIP'],
-    online: true,
-    wip: true,
-    cover: '/projects/pulse-cover.png',
+    group: 'product',
+    cover: '/projects/pulse-cover.webp',
     stack: ['Vue.js', 'TypeScript', 'Tailwind CSS', 'Vercel'],
     gallery: [
       '/projects/pulse-desktop.png',
       '/projects/pulse-mobile.png'
     ]
   },
-  // Deployed on Railway. The local cover stays as the card image; the detail
-  // page gallery falls through to generated screenshots of the live site.
   worktogo: {
     url: 'https://alodowoto-production.up.railway.app/',
     icon: 'i-lucide-handshake',
-    tags: ['Nuxt', 'TypeScript', 'Marketplace'],
-    online: true,
-    wip: true,
-    cover: '/projects/worktogo.png',
+    group: 'product',
+    cover: '/projects/worktogo.webp',
     stack: ['Nuxt.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Mobile Money', 'Escrow'],
     gallery: ['/projects/worktogo-preview-login.png']
   },
   microread: {
     url: 'https://micro-read-app.vercel.app/',
     icon: 'i-lucide-book-open',
-    tags: ['React', 'Vite', 'App'],
-    online: true,
-    wip: true,
-    cover: '/projects/microread/cover.png',
+    group: 'product',
+    cover: '/projects/microread/cover.webp',
     stack: ['React', 'Vite', 'TypeScript', 'Tailwind CSS', 'WhatsApp API', 'Project Gutenberg'],
     gallery: [
       '/projects/microread/preview-desktop.png',
@@ -126,9 +131,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   meet: {
     url: 'https://meet-landing-page-kohl.vercel.app/',
     icon: 'i-lucide-video',
-    tags: ['Vue', 'Responsive', 'Landing'],
-    online: true,
-    cover: '/projects/meet-cover.png',
+    group: 'learning',
+    cover: '/projects/meet-cover.webp',
     stack: ['Vue.js', 'HTML', 'CSS', 'Responsive design'],
     gallery: [
       '/projects/meet-desktop.png',
@@ -138,9 +142,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   pomodoro: {
     url: 'https://promodoro-app-iota.vercel.app/',
     icon: 'i-lucide-timer',
-    tags: ['Vue', 'App', 'UI'],
-    online: true,
-    cover: '/projects/pomodoro/cover.png',
+    group: 'learning',
+    cover: '/projects/pomodoro/cover.webp',
     stack: ['Vue.js', 'JavaScript', 'CSS', 'LocalStorage'],
     gallery: [
       '/projects/pomodoro/preview-mobile.png'
@@ -149,9 +152,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   audiophile: {
     url: 'https://audiophile-ecommerce-psi-ecru.vercel.app/',
     icon: 'i-lucide-headphones',
-    tags: ['E-commerce', 'Front-end'],
-    online: true,
-    cover: '/projects/audiophile/cover.png',
+    group: 'learning',
+    cover: '/projects/audiophile/cover.webp',
     stack: ['Vue.js', 'JavaScript', 'CSS', 'E-commerce'],
     gallery: [
       '/projects/audiophile/preview-desktop.png'
@@ -160,9 +162,8 @@ const projectMeta: Record<string, ProjectMeta> = {
   fem: {
     url: 'https://www.frontendmentor.io/profile/Georginio-prod?tab=solutions',
     icon: 'i-lucide-code-2',
-    tags: ['Challenges', 'HTML/CSS'],
-    online: true,
-    cover: '/projects/fem-cover.png',
+    group: 'learning',
+    cover: '/projects/fem-cover.webp',
     stack: ['HTML', 'CSS', 'JavaScript', 'Vue.js', 'React'],
     gallery: [
       '/projects/fem-desktop.png',
@@ -171,23 +172,43 @@ const projectMeta: Record<string, ProjectMeta> = {
   }
 }
 
-const fallbackMeta: ProjectMeta = { url: '', icon: 'i-lucide-folder', tags: [], online: false, stack: [] }
+const fallbackMeta: ProjectMeta = { url: '', icon: 'i-lucide-folder', group: 'product', stack: [] }
 
 /**
- * Live homepage thumbnail through microlink's image embed. Used wherever a
- * project has no local asset — a plain <img> URL, so the browser lazy-loads it
- * and nothing blocks rendering.
+ * Live thumbnail of a site through microlink's image embed. It is a plain <img>
+ * URL, so the browser lazy-loads it and nothing blocks rendering.
  */
-export function screenshotUrl(url: string, width = 1280, height = 800) {
+function screenshotUrl(url: string, width: number, height: number) {
   return `https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&embed=screenshot.url&meta=false&viewport.width=${width}&viewport.height=${height}`
 }
+
+function coverSourcesOf({ url, cover }: ProjectMeta): string[] {
+  return [
+    ...(cover ? [cover] : []),
+    ...(url ? [screenshotUrl(url, 1440, 900)] : [])
+  ]
+}
+
+function previewsOf({ url, gallery }: ProjectMeta): ProjectPreview[] {
+  if (gallery?.length) {
+    return gallery.map(source => ({ source, isMobile: source.includes('mobile') }))
+  }
+  if (!url) return []
+  return [
+    { source: screenshotUrl(url, 1280, 1600), isMobile: false },
+    { source: screenshotUrl(url, 480, 900), isMobile: true }
+  ]
+}
+
+const hostOf = (url: string) => url ? new URL(url).host.replace(/^www\./, '') : ''
 
 export function useProjects() {
   const { tm, rt } = useI18n()
 
   const projects = computed<Project[]>(() =>
-    (tm('projects.items') as any[]).map((item) => {
+    (tm('projects.items') as any[]).map((item, index) => {
       const id = rt(item.id)
+      const meta = projectMeta[id] ?? fallbackMeta
       return {
         id,
         title: rt(item.title),
@@ -195,7 +216,14 @@ export function useProjects() {
         status: rt(item.status),
         note: item.note ? rt(item.note) : '',
         background: item.background ? rt(item.background) : '',
-        ...(projectMeta[id] ?? fallbackMeta)
+        url: meta.url,
+        host: hostOf(meta.url),
+        icon: meta.icon,
+        group: meta.group,
+        accent: PROJECT_ACCENTS[index % PROJECT_ACCENTS.length]!,
+        stack: meta.stack,
+        coverSources: coverSourcesOf(meta),
+        previews: previewsOf(meta)
       }
     })
   )

@@ -1,110 +1,128 @@
 <script setup lang="ts">
 import type { Project } from '~/composables/useProjects'
 
-const props = defineProps<{
-  project: Project
-  index: number
-  total: number
-}>()
+defineProps<{ project: Project }>()
 
 const { t } = useI18n()
-const coverFailed = ref(false)
-const loaded = ref(false)
-const failed = ref(false)
 
-const previewSrc = computed(() => {
-  if (props.project.cover && !coverFailed.value) return props.project.cover
-  return props.project.url && props.project.online ? screenshotUrl(props.project.url) : null
-})
-
-const host = computed(() => {
-  if (!props.project.url) return ''
-  try {
-    const { host, pathname } = new URL(props.project.url)
-    return !props.project.online && pathname !== '/' ? `${host}${pathname}` : host
-  } catch {
-    return props.project.url
-  }
-})
-
-const pad = (number: number) => String(number).padStart(2, '0')
-
-watch(previewSrc, () => {
-  loaded.value = false
-  failed.value = false
-})
-
-watch(() => props.project.id, () => {
-  coverFailed.value = false
-  loaded.value = false
-  failed.value = false
-})
-
-function onPreviewError() {
-  if (props.project.cover && !coverFailed.value) {
-    coverFailed.value = true
-    loaded.value = false
-  } else {
-    failed.value = true
-  }
-}
+const card = ref<HTMLElement | null>(null)
+usePointerPosition(card)
 </script>
 
 <template>
-  <article class="project-stage">
-    <div class="project-stage-visual">
-      <div class="project-stage-grid" aria-hidden="true" />
-      <component
-        :is="project.url ? 'a' : 'div'"
-        v-bind="project.url ? { href: project.url, target: '_blank', rel: 'noopener noreferrer' } : {}"
-        class="project-browser"
-      >
-        <div class="project-browser-bar">
-          <span class="browser-dot" /><span class="browser-dot" /><span class="browser-dot" />
-          <span class="project-browser-host">{{ host }}</span>
-          <UIcon name="i-lucide-arrow-up-right" class="size-3.5" />
-        </div>
-        <div class="project-browser-screen">
-          <div v-if="!previewSrc || failed" class="project-image-fallback">
-            <UIcon :name="project.icon" class="size-12" />
-          </div>
-          <img
-            v-if="previewSrc && !failed"
-            :key="previewSrc"
-            :src="previewSrc"
-            :alt="`Preview of ${project.title}`"
-            loading="lazy"
-            decoding="async"
-            :class="{ 'is-loaded': loaded }"
-            @load="loaded = true"
-            @error="onPreviewError"
-          >
-        </div>
-      </component>
-      <p class="project-visual-counter" aria-hidden="true">{{ pad(index + 1) }} / {{ pad(total) }}</p>
+  <article ref="card" class="project-card" :style="{ '--glow': `var(--${project.accent})` }">
+    <div class="project-card-copy">
+      <h3><KineticText :text="project.title" /></h3>
+      <p v-reveal="1">{{ project.description }}</p>
+      <p v-reveal="2" class="project-card-stack">{{ project.stack.join(', ') }}</p>
+      <div v-reveal="3" class="project-card-actions">
+        <NuxtLink
+          :to="`/projects/${project.id}`"
+          class="button button-primary"
+          :aria-label="`${t('projects.viewProject')} : ${project.title}`"
+        >
+          {{ t('projects.viewProject') }}
+        </NuxtLink>
+        <ProjectSiteLink :project="project" />
+      </div>
     </div>
 
-    <div class="project-stage-copy">
-      <div class="project-stage-meta">
-        <span :class="['project-status', { 'is-wip': project.wip }]">
-          <i aria-hidden="true" />{{ project.status || project.tags[0] }}
-        </span>
-        <span>{{ host }}</span>
-      </div>
-      <h3>{{ project.title }}</h3>
-      <p class="project-description">{{ project.description }}</p>
-      <div class="project-tags">
-        <span v-for="tag in project.tags" :key="tag">{{ tag }}</span>
-      </div>
-      <p v-if="project.note" class="project-note">{{ project.note }}</p>
-      <div class="project-stage-actions">
-        <NuxtLink :to="`/projects/${project.id}`" class="signal-button signal-button-primary">
-          {{ t('projects.viewProject') }} <UIcon name="i-lucide-arrow-up-right" class="size-4" />
-        </NuxtLink>
-        <a v-if="project.url" :href="project.url" target="_blank" rel="noopener noreferrer" class="text-action">
-          {{ t('projects.visit') }} <UIcon name="i-lucide-arrow-up-right" class="size-4" />
-        </a>
-      </div>
-    </div>
+    <NuxtLink :to="`/projects/${project.id}`" class="project-card-visual" tabindex="-1" aria-hidden="true">
+      <ProjectCover :project="project" class="project-card-cover" />
+    </NuxtLink>
   </article>
 </template>
+
+<style scoped>
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: 0.8fr 1fr;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.2vw, 3.25rem);
+  position: relative;
+}
+
+/* A light in the project's colour that follows the pointer. */
+.project-card::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 42%, transparent), transparent 65%);
+  content: '';
+  height: 46rem;
+  left: calc(72% + var(--pointer-x, 0) * 34%);
+  opacity: 0.75;
+  position: absolute;
+  top: calc(50% + var(--pointer-y, 0) * 40%);
+  transform: translate(-50%, -50%);
+  transition: left 900ms var(--ease-out), top 900ms var(--ease-out);
+  width: 46rem;
+  z-index: -1;
+}
+
+.project-card-copy {
+  align-self: center;
+}
+
+.project-card h3 {
+  font-size: clamp(1.75rem, 3.1vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.project-card p {
+  font-size: 1.0625rem;
+  margin-top: 1.125rem;
+}
+
+.project-card .project-card-stack {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.project-card-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.project-card-visual {
+  align-self: center;
+  display: block;
+  perspective: 70rem;
+}
+
+.project-card-cover {
+  aspect-ratio: 16 / 10.5;
+  border-radius: 1rem;
+  box-shadow: 0 2.5rem 5rem -2rem rgb(2 12 18 / 0.7);
+  transform: rotateX(calc(var(--pointer-y, 0) * -6deg)) rotateY(calc(var(--pointer-x, 0) * 9deg - 4deg)) scale(var(--zoom, 0.97));
+  transition: transform 800ms var(--ease-out);
+}
+
+.project-card:hover .project-card-cover {
+  --zoom: 1.02;
+}
+
+@media (max-width: 56rem) {
+  .project-card {
+    border-radius: 1.5rem;
+    grid-template-columns: 1fr;
+    padding: 1.25rem;
+  }
+
+  .project-card-visual {
+    order: -1;
+  }
+
+  .project-card-cover {
+    transform: none;
+  }
+}
+</style>
