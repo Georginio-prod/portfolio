@@ -29,7 +29,7 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 - **Téléchargement du CV** (PDF FR / EN) via un menu déroulant.
 - **Animations** sans librairie : éditeur et terminal qui écrivent du code dans le héros, vagues en canvas près du contact, textes qui montent lettre par lettre, cartes projet qui s'empilent au scroll, apparition des contenus (`v-reveal`), transition de l'image entre la carte et la page du projet (View Transitions). Tout est désactivé si le visiteur réduit les animations.
 - **Accessibilité** (WCAG 2.2 AA) : navigation complète au clavier, contrastes vérifiés, titres et liens décrits pour les lecteurs d'écran, bouton pour mettre les animations en pause (choix mémorisé), site lisible sans JavaScript.
-- **SEO** : balises meta / Open Graph, canonical, `lang` dynamique.
+- **SEO** : balises meta / Open Graph, canonical, `lang` dynamique, `sitemap.xml` et `robots.txt`.
 
 ## 🛠️ Stack technique
 
@@ -86,6 +86,7 @@ portfolio/
 │       ├── highlight.ts         # Coloration de ce code
 │       ├── tools.ts             # Outils et compétences du bandeau (nom + logo)
 │       └── motion.ts            # Aides communes aux animations
+├── server/routes/               # sitemap.xml et robots.txt
 ├── shared/utils/site.ts         # Adresse publique du site (canonical, partage)
 ├── i18n/locales/{en,fr}.json    # Tous les textes traduits
 ├── public/
