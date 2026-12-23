@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#4f46e5"/>
-  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
-        font-family="system-ui, sans-serif" font-size="34" font-weight="700" fill="#fff">G</text>
+  <defs>
+    <linearGradient id="sea" x2="1"><stop stop-color="#3de8d4"/><stop offset=".5" stop-color="#5b9bff"/><stop offset="1" stop-color="#ffc27a"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#061622"/>
+  <path d="M8 24c8-10 16-10 24 0s16 10 24 0M8 36c8-10 16-10 24 0s16 10 24 0M8 48c8-10 16-10 24 0s16 10 24 0" fill="none" stroke="url(#sea)" stroke-width="5" stroke-linecap="round"/>
 </svg>

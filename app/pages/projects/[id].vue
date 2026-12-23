@@ -1,230 +1,364 @@
 <script setup lang="ts">
-// Project detail page, reached from the "View project" button on a card.
-// Layout follows the classic case-study shape: full-width cover, a narrow
-// identity column (title / description / stack / link) beside a wide reading
-// column (background + static previews), then prev/next and the closing CTA.
 const route = useRoute()
 const { t } = useI18n()
 const { projects } = useProjects()
+const { hasFailed, markFailed } = useFailedImages()
 
-const index = computed(() => projects.value.findIndex(p => p.id === route.params.id))
-const project = computed(() => projects.value[index.value])
+const index = computed(() => projects.value.findIndex(({ id }) => id === route.params.id))
 
 // A missing id is a real 404, not an empty page.
 if (index.value === -1) {
   throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
 }
 
-// Wrap around, the way the landing carousel does.
-const count = computed(() => projects.value.length)
-const previous = computed(() => projects.value[(index.value - 1 + count.value) % count.value]!)
-const next = computed(() => projects.value[(index.value + 1) % count.value]!)
+const project = computed(() => projects.value[index.value]!)
 
-// The cover is the local asset when there is one, otherwise a generated
-// screenshot of the live site. When the local file 404s, coverFailed flips
-// and the computed falls through to the microlink URL automatically.
-const cover = computed(() => {
-  const p = project.value
-  if (!p) return null
-  if (p.cover && !coverFailed.value) return p.cover
-  return p.url && p.online ? screenshotUrl(p.url, 1440, 900) : null
-})
-
-// "Static previews": explicit gallery assets first. When gallery images 404
-// (files haven't been saved yet), `galleryFailed` flips and the computed falls
-// through to generated microlink screenshots — desktop + mobile, like the no-
-// gallery path. This keeps the detail page useful before local assets exist.
-const galleryFailed = ref(false)
-
-const previews = computed(() => {
-  const p = project.value
-  if (!p) return []
-  if (p.gallery?.length && !galleryFailed.value) return p.gallery
-  if (p.url && p.online) return [screenshotUrl(p.url, 1280, 1600), screenshotUrl(p.url, 480, 900)]
-  return p.cover ? [p.cover] : []
-})
-
-const host = computed(() => {
-  const p = project.value
-  if (!p?.url) return ''
-  try {
-    const { host, pathname } = new URL(p.url)
-    return !p.online && pathname !== '/' ? host + pathname : host
-  } catch {
-    return p.url
-  }
-})
-
-// Generated screenshots are a best-effort service call: they fail for sites
-// behind a login, and rate-limit. Anything that fails is dropped rather than
-// left as a broken image — the icon placeholder shows through instead.
-const coverFailed = ref(false)
-const failedPreviews = ref(new Set<string>())
-watch(() => project.value?.id, () => {
-  coverFailed.value = false
-  galleryFailed.value = false
-  failedPreviews.value = new Set()
-})
-
-function onCoverError() {
-  if (project.value?.cover && !coverFailed.value) {
-    coverFailed.value = true
-  }
+/** The project `step` places further in the list, wrapping around at both ends. */
+function neighbour(step: number) {
+  const count = projects.value.length
+  return projects.value[(index.value + step + count) % count]!
 }
+const previous = computed(() => neighbour(-1))
+const next = computed(() => neighbour(1))
 
-function onPreviewError(src: string) {
-  // If a gallery image 404s, the whole gallery is local-only and missing.
-  // Flip galleryFailed so the computed switches to microlink screenshots.
-  const p = project.value
-  if (p?.gallery?.includes(src) && !galleryFailed.value) {
-    galleryFailed.value = true
-    failedPreviews.value = new Set()
-    return
-  }
-  // Microlink or other source failed — hide that single image.
-  failedPreviews.value = new Set([...failedPreviews.value, src])
-}
+const previews = computed(() => project.value.previews.filter(({ source }) => !hasFailed(source)))
+
+const cover = ref<HTMLElement | null>(null)
+useScrollProgress(cover, { start: 1, end: 0.9 })
+
+const pageTitle = computed(() => `${project.value.title} — Komla Etonam Georges EKLOU`)
 
 useHead(() => ({
-  title: project.value ? `${project.value.title} — Komla Etonam Georges EKLOU` : 'Project',
+  title: pageTitle.value,
   meta: [
-    { name: 'description', content: project.value?.description ?? '' },
-    { property: 'og:title', content: project.value ? `${project.value.title} — Komla Etonam Georges EKLOU` : 'Project' },
-    { property: 'og:description', content: project.value?.description ?? '' },
+    { name: 'description', content: project.value.description },
+    { property: 'og:title', content: pageTitle.value },
+    { property: 'og:description', content: project.value.description },
     { property: 'og:type', content: 'website' }
   ],
-  link: [{ rel: 'canonical', href: `https://georginio.w3frame.com/projects/${project.value?.id ?? ''}` }]
+  link: [{ rel: 'canonical', href: `https://georginio.w3frame.com/projects/${project.value.id}` }]
 }))
 </script>
 
 <template>
-  <main v-if="project" class="case-study">
-    <UContainer>
-      <header class="case-study-intro">
-        <NuxtLink to="/#projects" class="case-study-back">
-          <UIcon name="i-lucide-arrow-left" class="size-3.5" />
+  <article class="case" :style="{ '--glow': `var(--${project.accent})` }">
+    <div class="case-glow" aria-hidden="true" />
+
+    <div class="page-width">
+      <header class="case-header">
+        <NuxtLink to="/#projects" class="text-link">
+          <UIcon name="i-lucide-arrow-left" class="size-4" />
           {{ t('projects.backToProjects') }}
         </NuxtLink>
-
-        <div class="case-study-heading">
-          <div>
-            <p class="case-study-kicker">
-              <span class="case-study-status" :class="{ 'is-wip': project.wip }"><i />{{ project.status || project.tags[0] }}</span>
-              <span v-if="host">{{ host }}</span>
-            </p>
-            <h1>{{ project.title }}</h1>
-          </div>
-          <p class="case-study-index">{{ t('projects.projectIndex', { current: index + 1, total: count }) }}</p>
-        </div>
-
-        <div class="case-study-summary">
-          <p>{{ project.description }}</p>
+        <h1><KineticText :text="project.title" immediate /></h1>
+        <div class="case-intro">
+          <p class="enter">{{ project.description }}</p>
           <a
             v-if="project.url"
             :href="project.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="signal-button signal-button-primary"
+            class="button button-primary enter"
           >
-            {{ project.online ? t('projects.viewWebsite') : t('projects.viewCode') }}
-            <UIcon name="i-lucide-arrow-up-right" class="size-4" />
+            {{ t('projects.visit', { host: project.host }) }}
+            <UIcon name="i-lucide-external-link" class="size-4" />
           </a>
         </div>
       </header>
 
-      <section class="case-study-visual" :aria-label="`${project.title} — ${t('projects.previews')}`">
-        <div class="case-study-visual-grid" />
-        <div class="case-study-browser case-study-browser-main">
-          <div class="case-study-browser-bar">
-            <span /><span /><span />
-            <p>{{ host }}</p>
-            <UIcon name="i-lucide-arrow-up-right" class="size-3.5" />
+      <div ref="cover" class="case-cover">
+        <ProjectCover :project="project" class="case-cover-image" />
+      </div>
+
+      <div class="case-body">
+        <dl v-reveal class="case-facts">
+          <div v-if="project.status">
+            <dt>{{ t('projects.statusLabel') }}</dt>
+            <dd>{{ project.status }}</dd>
           </div>
-          <div class="case-study-screen">
-            <div class="case-study-image-fallback"><UIcon :name="project.icon" class="size-12" /></div>
+          <div>
+            <dt>{{ t('projects.stackLabel') }}</dt>
+            <dd>{{ project.stack.join(', ') }}</dd>
+          </div>
+        </dl>
+
+        <section class="case-context">
+          <h2 class="subsection-title"><KineticText :text="t('projects.background')" /></h2>
+          <ScrubbedText :text="project.background" class="case-story" />
+          <p v-if="project.note" v-reveal class="case-note">{{ project.note }}</p>
+        </section>
+      </div>
+
+      <section v-if="previews.length" class="case-previews">
+        <h2 class="subsection-title"><KineticText :text="t('projects.previews')" /></h2>
+        <div class="case-preview-grid">
+          <div
+            v-for="(preview, position) in previews"
+            :key="preview.source"
+            v-reveal:curtain="position % 2"
+            class="case-preview"
+            :class="{ 'is-mobile': preview.isMobile }"
+          >
             <img
-              v-if="cover && !coverFailed"
-              :src="cover"
-              :alt="project.title"
+              :src="preview.source"
+              :alt="t('projects.previewAlt', { title: project.title, number: position + 1 })"
+              loading="lazy"
               decoding="async"
-              @error="onCoverError"
+              @error="markFailed(preview.source)"
             >
           </div>
         </div>
-        <div class="case-study-visual-note">
-          <span>{{ t('projects.caseStudy') }}</span>
-          <strong>{{ project.tags.join(' · ') }}</strong>
-        </div>
       </section>
 
-      <div class="case-study-content">
-        <aside class="case-study-facts">
-          <div>
-            <span>{{ t('projects.statusLabel') }}</span>
-            <strong>{{ project.status || project.tags[0] }}</strong>
-          </div>
-          <div v-if="project.stack.length">
-            <span>{{ t('projects.stackLabel') }}</span>
-            <p>
-              <template v-for="(item, i) in project.stack" :key="item">
-                <b v-if="i">/</b>{{ item }}
-              </template>
-            </p>
-          </div>
-          <p v-if="project.note" class="case-study-note">{{ project.note }}</p>
-        </aside>
-
-        <div class="case-study-story">
-          <section v-if="project.background" class="case-study-context">
-            <p class="section-kicker"><span>02</span>{{ t('projects.background') }}</p>
-            <p>{{ project.background }}</p>
-          </section>
-
-          <section v-if="previews.some(src => !failedPreviews.has(src))" class="case-study-previews">
-            <p class="section-kicker"><span>03</span>{{ t('projects.previews') }}</p>
-            <div class="case-study-preview-grid">
-              <article
-                v-for="(src, i) in previews"
-                v-show="!failedPreviews.has(src)"
-                :key="src"
-                class="case-study-browser case-study-preview"
-                :class="{ 'is-mobile': i % 2 === 1 }"
-              >
-                <div class="case-study-browser-bar">
-                  <span /><span /><span />
-                  <p>{{ host }}</p>
-                </div>
-                <img
-                  :src="src"
-                  :alt="`${project.title} — ${i + 1}`"
-                  loading="lazy"
-                  decoding="async"
-                  @error="onPreviewError(src)"
-                >
-              </article>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <nav class="case-study-pagination" :aria-label="t('projects.projectNavigation')">
-        <NuxtLink :to="`/projects/${previous.id}`" class="case-study-page-link is-previous">
+      <nav class="case-pagination" :aria-label="t('projects.projectNavigation')">
+        <NuxtLink :to="`/projects/${previous.id}`" :style="{ '--glow': `var(--${previous.accent})` }">
           <span>{{ t('projects.prev') }}</span>
-          <strong><UIcon name="i-lucide-arrow-left" class="size-4" />{{ previous.title }}</strong>
+          <strong>{{ previous.title }}</strong>
         </NuxtLink>
-        <NuxtLink :to="`/projects/${next.id}`" class="case-study-page-link is-next">
+        <NuxtLink :to="`/projects/${next.id}`" :style="{ '--glow': `var(--${next.accent})` }">
           <span>{{ t('projects.next') }}</span>
-          <strong>{{ next.title }}<UIcon name="i-lucide-arrow-right" class="size-4" /></strong>
+          <strong>{{ next.title }}</strong>
         </NuxtLink>
       </nav>
 
-      <div class="case-study-cta">
-        <p>{{ t('projects.ctaHeading') }}</p>
-        <NuxtLink to="/#contact" class="signal-button">
-          {{ t('projects.ctaButton') }}
-          <UIcon name="i-lucide-arrow-right" class="size-4" />
-        </NuxtLink>
+      <div class="case-contact">
+        <p><KineticText :text="t('projects.ctaHeading')" /></p>
+        <NuxtLink to="/#contact" class="button button-outline">{{ t('projects.ctaButton') }}</NuxtLink>
       </div>
-    </UContainer>
-  </main>
+    </div>
+  </article>
 </template>
+
+<style scoped>
+.case {
+  isolation: isolate;
+  overflow: clip;
+  position: relative;
+}
+
+.case-glow {
+  animation: breathe 9s ease-in-out infinite alternate;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 48%, transparent), transparent 65%);
+  height: 70rem;
+  position: absolute;
+  right: -20rem;
+  top: -22rem;
+  width: 70rem;
+  z-index: -1;
+}
+
+@keyframes breathe {
+  to { transform: translate(-14rem, 8rem) scale(1.2); }
+}
+
+.case-header {
+  padding-top: 1.5rem;
+}
+
+.case-header h1 {
+  font-size: clamp(2.25rem, 7.4vw, 6.75rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  margin-top: clamp(2.5rem, 7vw, 6rem);
+}
+
+.case-intro {
+  --enter-order: 3;
+
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  justify-content: space-between;
+  margin-top: 1.75rem;
+}
+
+.case-intro p {
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  max-width: 42rem;
+}
+
+/* The cover opens up to its full width as it scrolls into view. */
+.case-cover {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.case-cover-image {
+  aspect-ratio: 16 / 10;
+  border-radius: 1.5rem;
+  box-shadow: 0 4rem 8rem -3rem color-mix(in srgb, var(--glow) 55%, transparent);
+  transform: scale(calc(0.9 + var(--progress, 1) * 0.1));
+}
+
+.case-body {
+  display: grid;
+  gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
+  grid-template-columns: minmax(12rem, 0.4fr) 1fr;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.case-facts {
+  align-self: start;
+}
+
+.case-facts > div + div {
+  margin-top: 1.5rem;
+}
+
+.case-facts dt {
+  color: var(--text-muted);
+}
+
+.case-facts dd {
+  font-weight: 550;
+}
+
+.case-story {
+  font-size: clamp(1.1875rem, 1.9vw, 1.625rem);
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  margin-top: 1.25rem;
+  max-width: 50rem;
+}
+
+.case-note {
+  color: var(--text-muted);
+  margin-top: 1.25rem;
+}
+
+.case-previews {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.case-preview-grid {
+  align-items: start;
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1.75rem;
+}
+
+.case-preview {
+  aspect-ratio: 16 / 10;
+  background: var(--surface-raised);
+  border-radius: 1.5rem;
+  grid-column: span 2;
+  overflow: hidden;
+}
+
+.case-preview.is-mobile {
+  aspect-ratio: 8 / 15;
+  grid-column: span 1;
+  grid-row: span 2;
+}
+
+.case-preview img {
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  transition: transform 1200ms var(--ease-out);
+  width: 100%;
+}
+
+.case-preview:hover img {
+  transform: scale(1.05);
+}
+
+.case-pagination {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.case-pagination a {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  position: relative;
+  transition: border-color 400ms ease;
+}
+
+.case-pagination a::before {
+  background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--glow) 65%, transparent), transparent 65%);
+  content: '';
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transform: translateY(30%);
+  transition: opacity 500ms ease, transform 800ms var(--ease-out);
+}
+
+.case-pagination a:hover {
+  border-color: var(--glow);
+}
+
+.case-pagination a:hover::before {
+  opacity: 1;
+  transform: none;
+}
+
+.case-pagination a:last-child {
+  text-align: right;
+}
+
+.case-pagination span {
+  color: var(--text-muted);
+  display: block;
+  position: relative;
+}
+
+.case-pagination strong {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 2.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin-top: 0.375rem;
+  position: relative;
+  transition: transform 600ms var(--ease-out);
+}
+
+.case-pagination a:first-child:hover strong {
+  transform: translateX(-0.75rem);
+}
+
+.case-pagination a:last-child:hover strong {
+  transform: translateX(0.75rem);
+}
+
+.case-contact {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  justify-content: space-between;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.case-contact p {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+@media (max-width: 56rem) {
+  .case-body {
+    grid-template-columns: 1fr;
+  }
+
+  .case-preview-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .case-preview.is-mobile {
+    grid-row: auto;
+  }
+}
+</style>

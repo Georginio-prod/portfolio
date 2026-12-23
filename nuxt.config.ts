@@ -7,6 +7,10 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  experimental: {
+    viewTransition: true
+  },
+
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'en',
@@ -25,6 +29,15 @@ export default defineNuxtConfig({
   colorMode: {
     preference: 'dark',
     fallback: 'dark'
+  },
+
+  // Self-hosted by @nuxt/fonts (bundled with Nuxt UI).
+  fonts: {
+    families: [
+      { name: 'Unbounded', provider: 'google', weights: ['200 900'], styles: ['normal'] },
+      { name: 'Onest', provider: 'google', weights: ['100 900'], styles: ['normal'] },
+      { name: 'JetBrains Mono', provider: 'google', weights: ['400'], styles: ['normal'] }
+    ]
   },
 
   ui: {

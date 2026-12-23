@@ -22,12 +22,12 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 
 ## ✨ Fonctionnalités
 
-- **Page d'accueil** en sections : héros + compétences, domaines d'expertise, carrousel de projets filtrable (*Featured / All / Learning*), à propos, groupes de compétences, contact.
+- **Page d'accueil** en sections : héros, bandeau défilant des outils (logos gris, couleur et nom au survol), projets (réalisations principales, produits en développement, projets d'apprentissage), à propos, parcours, contact.
 - **Pages de détail par projet** (`/projects/:id`) : description longue, contexte, stack complète, galerie de captures (desktop + mobile), lien vers la démo.
 - **Bilinguisme** avec `@nuxtjs/i18n` : sélecteur de langue, choix mémorisé dans un cookie et **restauré avant le rendu** (aucun « flash » ni erreur d'hydratation).
 - **Thème clair / sombre** (Nuxt UI + `colorMode`).
 - **Téléchargement du CV** (PDF FR / EN) via un menu déroulant.
-- **Animations d'apparition au scroll** (`RevealOnScroll`).
+- **Animations** sans librairie : éditeur et terminal qui écrivent du code dans le héros, vagues en canvas près du contact, textes qui montent lettre par lettre, cartes projet qui s'empilent au scroll, apparition des contenus (`v-reveal`), transition de l'image entre la carte et la page du projet (View Transitions). Tout est désactivé si le visiteur réduit les animations.
 - **SEO** : balises meta / Open Graph, canonical, `lang` dynamique.
 
 ## 🛠️ Stack technique
@@ -49,35 +49,54 @@ portfolio/
 ├── app/
 │   ├── app.vue                  # Point d'entrée
 │   ├── app.config.ts            # Thème Nuxt UI (couleurs)
-│   ├── assets/css/main.css      # Import Tailwind + Nuxt UI
+│   ├── assets/css/main.css      # Palette, typographie, boutons, effets d'apparition
 │   ├── layouts/default.vue      # Header + footer communs
 │   ├── pages/
-│   │   ├── index.vue            # Page d'accueil (toutes les sections)
+│   │   ├── index.vue            # Page d'accueil (assemble les sections)
 │   │   └── projects/[id].vue    # Page de détail d'un projet
 │   ├── components/
-│   │   ├── PortfolioNav.vue     # Navigation
-│   │   ├── ProjectCard.vue      # Carte projet du carrousel
+│   │   ├── home/                # Sections de l'accueil : Hero, Projects, About, Experience, Contact
+│   │   ├── SiteHeader.vue       # Navigation, langue et thème
+│   │   ├── CodeWindow.vue       # Fenêtre où du code s'écrit tout seul (héros)
+│   │   ├── WaveField.vue        # Vagues animées en canvas (contact)
+│   │   ├── KineticText.vue      # Titre animé mot par mot ou lettre par lettre
+│   │   ├── ScrubbedText.vue     # Paragraphe qui s'éclaire au scroll
+│   │   ├── ToolMarquee.vue      # Bandeau défilant des logos d'outils
+│   │   ├── ProjectCard.vue      # Projet principal (carte empilée au scroll)
+│   │   ├── ProjectTile.vue      # Autre projet (vignette)
+│   │   ├── ProjectCover.vue     # Image d'un projet, avec solution de repli
+│   │   ├── ProjectSiteLink.vue  # Lien vers le site d'un projet
 │   │   ├── LanguageSwitcher.vue # Bascule FR / EN
 │   │   ├── ColorModeToggle.vue  # Bascule clair / sombre
-│   │   ├── CvDownloadMenu.vue   # Menu de téléchargement du CV
-│   │   └── RevealOnScroll.vue   # Animation d'apparition
-│   ├── composables/useProjects.ts  # ⭐ Source unique de la liste des projets
-│   └── plugins/restore-locale.ts   # Restaure la langue depuis le cookie (SSR + client)
+│   │   └── CvDownloadMenu.vue   # Menu de téléchargement du CV
+│   ├── composables/
+│   │   ├── useProjects.ts       # ⭐ Source unique de la liste des projets
+│   │   ├── useFailedImages.ts   # Images en échec, à ne plus afficher
+│   │   └── useScrollFrame.ts, useScrollProgress.ts, usePointerPosition.ts, useTypewriter.ts  # Défilement, pointeur, frappe
+│   ├── plugins/
+│   │   ├── restore-locale.ts    # Restaure la langue depuis le cookie (SSR + client)
+│   │   └── reveal.ts            # Directive v-reveal
+│   └── utils/
+│       ├── heroCode.ts          # Code affiché dans le héros
+│       ├── highlight.ts         # Coloration de ce code
+│       ├── tools.ts             # Outils et compétences du bandeau (nom + logo)
+│       └── motion.ts            # Aides communes aux animations
 ├── i18n/locales/{en,fr}.json    # Tous les textes traduits
 ├── public/
 │   ├── cv/                      # CV PDF (FR / EN)
 │   ├── projects/                # Captures d'écran des projets
-│   └── profile.jpg
+│   ├── logos/                   # Logos des outils (SVG)
+│   └── profile.jpg, profile-cutout.webp
 └── scripts/generate_cv_assets.py  # Génère les CV PDF
 ```
 
 ### Comment fonctionne la liste des projets ?
 
 `app/composables/useProjects.ts` est la **source unique de vérité** :
-- les données « neutres » (URL, icône, tags, stack, galerie) sont déclarées une seule fois dans `projectMeta` ;
+- les données « neutres » (URL, icône, groupe, stack, couverture, galerie) sont déclarées une seule fois dans `projectMeta` ;
 - les textes (titre, description, statut, contexte) viennent des fichiers de traduction `i18n/locales/*.json` et sont fusionnés par `id`.
 
-Le carrousel de l'accueil et les pages `/projects/:id` lisent tous les deux ce composable :
+La page d'accueil et les pages `/projects/:id` lisent tous les deux ce composable :
 **ajouter un projet = 1 entrée dans `projectMeta` + les textes dans `en.json` et `fr.json`.**
 
 ## 🚀 Installation & lancement
@@ -112,9 +131,10 @@ python scripts/generate_cv_assets.py
 |---|---|
 | Projets (liens, stack, captures) | `app/composables/useProjects.ts` |
 | Textes (FR / EN) | `i18n/locales/fr.json`, `i18n/locales/en.json` |
-| Couleur principale / thème | `app/app.config.ts` |
+| Outils du bandeau | `app/utils/tools.ts` et `public/logos/` |
+| Palette, polices | `app/assets/css/main.css` (et `nuxt.config.ts` pour les polices) |
 | Méta SEO, titre, Open Graph | `nuxt.config.ts` |
-| Photo de profil | `public/profile.jpg` |
+| Photo de profil | `public/profile-cutout.webp` (site, détourée), `public/profile.jpg` (partage Open Graph) |
 
 ## 🌐 Déploiement
 
