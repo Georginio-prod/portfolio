@@ -1,14 +1,22 @@
 <script setup lang="ts">
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 
-// Keep the <html lang> attribute in sync with the active locale.
+// Title, description and language follow the active locale. Pages may override them.
 useHead({
-  htmlAttrs: { lang: locale }
+  title: () => t('seo.title'),
+  htmlAttrs: { lang: locale },
+  meta: [
+    { name: 'description', content: () => t('seo.description') },
+    { property: 'og:title', content: () => t('seo.title') },
+    { property: 'og:description', content: () => t('seo.description') }
+  ]
 })
 </script>
 
 <template>
   <UApp>
+    <!-- Tells screen readers that the page has changed. -->
+    <NuxtRouteAnnouncer />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

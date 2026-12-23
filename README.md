@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![i18n](https://img.shields.io/badge/i18n-FR%20%2F%20EN-blue)
 
-🔗 **Site en ligne** : <https://georginio.w3frame.com/> (miroir Vercel : <https://portfolio-georginios-projects.vercel.app>)
+🔗 **Site en ligne** : <https://georginio.w3frame.com/> (adresse Vercel : <https://portfolio-one-henna-3x9gzzyme5.vercel.app>)
 📦 **Code source** : <https://github.com/Georginio-prod/portfolio>
 
 ---
@@ -28,6 +28,7 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 - **Thème clair / sombre** (Nuxt UI + `colorMode`).
 - **Téléchargement du CV** (PDF FR / EN) via un menu déroulant.
 - **Animations** sans librairie : éditeur et terminal qui écrivent du code dans le héros, vagues en canvas près du contact, textes qui montent lettre par lettre, cartes projet qui s'empilent au scroll, apparition des contenus (`v-reveal`), transition de l'image entre la carte et la page du projet (View Transitions). Tout est désactivé si le visiteur réduit les animations.
+- **Accessibilité** (WCAG 2.2 AA) : navigation complète au clavier, contrastes vérifiés, titres et liens décrits pour les lecteurs d'écran, bouton pour mettre les animations en pause (choix mémorisé), site lisible sans JavaScript.
 - **SEO** : balises meta / Open Graph, canonical, `lang` dynamique.
 
 ## 🛠️ Stack technique
@@ -47,7 +48,8 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 portfolio/
 ├── nuxt.config.ts               # Modules, i18n, colorMode, meta SEO
 ├── app/
-│   ├── app.vue                  # Point d'entrée
+│   ├── app.vue                  # Point d'entrée, titre et description traduits
+│   ├── error.vue                # Page d'erreur (404…)
 │   ├── app.config.ts            # Thème Nuxt UI (couleurs)
 │   ├── assets/css/main.css      # Palette, typographie, boutons, effets d'apparition
 │   ├── layouts/default.vue      # Header + footer communs
@@ -66,11 +68,14 @@ portfolio/
 │   │   ├── ProjectTile.vue      # Autre projet (vignette)
 │   │   ├── ProjectCover.vue     # Image d'un projet, avec solution de repli
 │   │   ├── ProjectSiteLink.vue  # Lien vers le site d'un projet
+│   │   ├── ExternalLink.vue     # Lien qui annonce le nouvel onglet
+│   │   ├── MotionToggle.vue     # Pause des animations
 │   │   ├── LanguageSwitcher.vue # Bascule FR / EN
 │   │   ├── ColorModeToggle.vue  # Bascule clair / sombre
 │   │   └── CvDownloadMenu.vue   # Menu de téléchargement du CV
 │   ├── composables/
 │   │   ├── useProjects.ts       # ⭐ Source unique de la liste des projets
+│   │   ├── useMotionPause.ts    # Pause des animations, mémorisée
 │   │   ├── useFailedImages.ts   # Images en échec, à ne plus afficher
 │   │   └── useScrollFrame.ts, useScrollProgress.ts, usePointerPosition.ts, useTypewriter.ts  # Défilement, pointeur, frappe
 │   ├── plugins/
@@ -81,6 +86,7 @@ portfolio/
 │       ├── highlight.ts         # Coloration de ce code
 │       ├── tools.ts             # Outils et compétences du bandeau (nom + logo)
 │       └── motion.ts            # Aides communes aux animations
+├── shared/utils/site.ts         # Adresse publique du site (canonical, partage)
 ├── i18n/locales/{en,fr}.json    # Tous les textes traduits
 ├── public/
 │   ├── cv/                      # CV PDF (FR / EN)
@@ -133,7 +139,8 @@ python scripts/generate_cv_assets.py
 | Textes (FR / EN) | `i18n/locales/fr.json`, `i18n/locales/en.json` |
 | Outils du bandeau | `app/utils/tools.ts` et `public/logos/` |
 | Palette, polices | `app/assets/css/main.css` (et `nuxt.config.ts` pour les polices) |
-| Méta SEO, titre, Open Graph | `nuxt.config.ts` |
+| Adresse du site | `shared/utils/site.ts` |
+| Titre et description SEO | `i18n/locales/*.json` (clé `seo`) |
 | Photo de profil | `public/profile-cutout.webp` (site, détourée), `public/profile.jpg` (partage Open Graph) |
 
 ## 🌐 Déploiement

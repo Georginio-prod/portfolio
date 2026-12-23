@@ -254,5 +254,23 @@
     "about": "À propos",
     "experience": "Parcours",
     "contact": "Contact"
+  },
+  "links": {
+    "newTab": "nouvel onglet"
+  },
+  "motion": {
+    "pause": "Mettre les animations en pause",
+    "resume": "Relancer les animations"
+  },
+  "seo": {
+    "title": "Komla Etonam Georges EKLOU, développeur web full stack et Web3",
+    "description": "Portfolio de Komla Etonam Georges EKLOU, développeur web full stack et Web3 à Lomé, Togo : projets, compétences, parcours et CV."
+  },
+  "error": {
+    "missingTitle": "Cette page n'existe pas",
+    "missingText": "Le lien est peut-être ancien. Tous les projets sont sur la page d'accueil.",
+    "failureTitle": "La page n'a pas pu s'afficher",
+    "failureText": "Réessayez dans un instant, ou revenez à l'accueil.",
+    "home": "Aller à l'accueil"
   }
 }

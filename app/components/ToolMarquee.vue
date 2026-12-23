@@ -55,7 +55,7 @@ const { t } = useI18n()
   filter: grayscale(1) brightness(var(--grey-brightness, 0.75));
   height: 3rem;
   object-fit: contain;
-  opacity: 0.55;
+  opacity: 0.7;
   transition: transform 500ms var(--ease-out), filter 350ms ease, opacity 350ms ease;
   width: 3rem;
 }
@@ -121,7 +121,26 @@ html.dark .tool .is-monochrome {
   }
 }
 
-/* A band that doesn't move shows every logo at once, on several lines. */
+/* A band that doesn't move shows every logo at once, on several lines, with its name. */
+html.is-paused .marquee {
+  mask-image: none;
+}
+
+html.is-paused .marquee-track {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+html.is-paused .marquee-track + .marquee-track {
+  display: none;
+}
+
+html.is-paused .tool span {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee {
     mask-image: none;
@@ -135,6 +154,11 @@ html.dark .tool .is-monochrome {
 
   .marquee-track + .marquee-track {
     display: none;
+  }
+
+  .tool span {
+    opacity: 1;
+    transform: none;
   }
 }
 </style>

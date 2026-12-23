@@ -15,10 +15,30 @@ useScrollFrame(() => {
   const boxes = (slots.value ?? []).map(slot => ({ slot, box: slot.getBoundingClientRect() }))
   boxes.forEach(({ slot, box }, index) => {
     const next = boxes[index + 1]
-    const covered = next ? clamp(1 - (next.box.top - box.top) / box.height) : 0
+    const covered = next && isMotionAllowed() ? clamp(1 - (next.box.top - box.top) / box.height) : 0
     slot.style.setProperty('--covered', covered.toFixed(4))
   })
 })
+
+// The keyboard can reach a card hidden under the next ones: go back to where that card shows.
+function uncover(event: FocusEvent, index: number) {
+  const slot = slots.value?.[index]
+  if (!slot || !(event.target as HTMLElement).matches(':focus-visible') || !isCovered(index)) return
+
+  const stackTop = slot.parentElement!.getBoundingClientRect().top + window.scrollY
+  const previousHeights = slots.value!
+    .slice(0, index)
+    .reduce((total, previous) => total + previous.offsetHeight + cardGap(), 0)
+  window.scrollTo({ top: stackTop + previousHeights - parseFloat(getComputedStyle(slot).top) })
+}
+
+function isCovered(index: number) {
+  const slot = slots.value?.[index]
+  const next = slots.value?.[index + 1]
+  return Boolean(slot && next && next.getBoundingClientRect().top < slot.getBoundingClientRect().bottom)
+}
+
+const cardGap = () => parseFloat(getComputedStyle(slots.value![1]!).marginTop)
 </script>
 
 <template>
@@ -34,6 +54,7 @@ useScrollFrame(() => {
           ref="slots"
           class="project-slot"
           :style="{ '--slot': index }"
+          @focusin="uncover($event, index)"
         >
           <ProjectCard :project="project" class="project-slot-card" />
         </li>
@@ -68,7 +89,8 @@ useScrollFrame(() => {
 }
 
 .project-slot {
-  height: clamp(30rem, 74svh, 42rem);
+  display: grid;
+  min-height: clamp(30rem, 74svh, 42rem);
   position: sticky;
   top: calc(var(--header-height) + var(--slot) * 0.75rem);
 }
@@ -97,7 +119,7 @@ useScrollFrame(() => {
 /* On small or short windows a pinned card could be taller than the window. */
 @media (max-width: 56rem), (max-height: 38rem) {
   .project-slot {
-    height: auto;
+    min-height: 0;
     position: static;
   }
 

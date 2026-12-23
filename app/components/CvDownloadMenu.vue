@@ -5,10 +5,26 @@ const resumes = computed(() => [
   { label: t('hero.cvFrench'), fileName: 'CV_Komla_Etonam_Georges_EKLOU_FR.pdf' },
   { label: t('hero.cvEnglish'), fileName: 'CV_Komla_Etonam_Georges_EKLOU_EN.pdf' }
 ])
+
+const menu = ref<HTMLDetailsElement | null>(null)
+
+function close() {
+  if (menu.value) menu.value.open = false
+}
+
+function leave() {
+  if (!menu.value?.open) return
+  close()
+  menu.value.querySelector('summary')?.focus()
+}
+
+function closeWhenLeft(event: FocusEvent) {
+  if (!menu.value?.contains(event.relatedTarget as Node | null)) close()
+}
 </script>
 
 <template>
-  <details class="cv-menu">
+  <details ref="menu" class="cv-menu" @keydown.esc="leave" @focusout="closeWhenLeft">
     <summary class="button button-outline">
       {{ t('hero.ctaCv') }}
       <UIcon name="i-lucide-chevron-down" class="cv-menu-chevron size-5" />

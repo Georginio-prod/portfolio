@@ -254,5 +254,23 @@
     "about": "About",
     "experience": "Experience",
     "contact": "Contact"
+  },
+  "links": {
+    "newTab": "new tab"
+  },
+  "motion": {
+    "pause": "Pause animations",
+    "resume": "Resume animations"
+  },
+  "seo": {
+    "title": "Komla Etonam Georges EKLOU, full-stack web and Web3 developer",
+    "description": "Portfolio of Komla Etonam Georges EKLOU, full-stack web and Web3 developer in Lomé, Togo: projects, skills, experience and CV."
+  },
+  "error": {
+    "missingTitle": "This page doesn't exist",
+    "missingText": "The link may be old. Every project is on the home page.",
+    "failureTitle": "The page couldn't be displayed",
+    "failureText": "Try again in a moment, or go back to the home page.",
+    "home": "Go to the home page"
   }
 }

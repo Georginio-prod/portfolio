@@ -13,13 +13,15 @@ const isProjectDetail = computed(() => route.path.startsWith('/projects/'))
     <a class="skip-link button button-primary" href="#main-content">{{ t('navigation.skip') }}</a>
     <SiteHeader v-if="!isProjectDetail" />
 
-    <main id="main-content" class="site-main">
+    <main id="main-content" class="site-main" tabindex="-1">
       <slot />
     </main>
 
     <footer class="site-footer">
       <p class="page-width">© {{ new Date().getFullYear() }} Komla Etonam Georges Eklou, {{ t('footer.role') }}</p>
     </footer>
+
+    <MotionToggle />
   </div>
 </template>
 
@@ -32,6 +34,7 @@ const isProjectDetail = computed(() => route.path.startsWith('/projects/'))
 
 .site-main {
   flex: 1;
+  outline: none;
 }
 
 .skip-link {

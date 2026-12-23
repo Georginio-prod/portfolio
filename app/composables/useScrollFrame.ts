@@ -11,7 +11,6 @@ export function useScrollFrame(update: () => void) {
   }
 
   onMounted(() => {
-    if (!isMotionAllowed()) return
     schedule()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)

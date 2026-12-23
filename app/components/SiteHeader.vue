@@ -17,17 +17,35 @@ useScrollFrame(() => {
   isScrolled.value = window.scrollY > 24
 })
 
+const navigation = ref<HTMLElement | null>(null)
+const menuButton = ref<HTMLButtonElement | null>(null)
 const isMenuOpen = ref(false)
 const closeMenu = () => { isMenuOpen.value = false }
+
+// The menu comes before its button in the page: the focus is moved to it, then
+// given back, so that the keyboard follows what the eye sees.
+async function toggleMenu() {
+  isMenuOpen.value = !isMenuOpen.value
+  if (!isMenuOpen.value) return
+  await nextTick()
+  navigation.value?.querySelector('a')?.focus()
+}
+
+function leaveMenu() {
+  if (!isMenuOpen.value) return
+  closeMenu()
+  menuButton.value?.focus()
+}
 </script>
 
 <template>
-  <header ref="header" class="site-header" :class="{ 'is-solid': isScrolled || isMenuOpen }" @keydown.esc="closeMenu">
+  <header ref="header" class="site-header" :class="{ 'is-solid': isScrolled || isMenuOpen }" @keydown.esc="leaveMenu">
     <div class="page-width site-header-row">
       <a href="#home" class="site-name">Komla Eklou</a>
 
       <nav
         id="site-navigation"
+        ref="navigation"
         class="site-navigation"
         :class="{ 'is-open': isMenuOpen }"
         :aria-label="t('navigation.label')"
@@ -39,12 +57,13 @@ const closeMenu = () => { isMenuOpen.value = false }
         <LanguageSwitcher />
         <ColorModeToggle />
         <button
+          ref="menuButton"
           type="button"
           class="menu-button"
           aria-controls="site-navigation"
           :aria-expanded="isMenuOpen"
           :aria-label="t('navigation.menu')"
-          @click="isMenuOpen = !isMenuOpen"
+          @click="toggleMenu"
         >
           <UIcon :name="isMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-6" />
         </button>

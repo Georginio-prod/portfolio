@@ -36,7 +36,7 @@ useHead(() => ({
     { property: 'og:description', content: project.value.description },
     { property: 'og:type', content: 'website' }
   ],
-  link: [{ rel: 'canonical', href: `https://georginio.w3frame.com/projects/${project.value.id}` }]
+  link: [{ rel: 'canonical', href: `${SITE_URL}/projects/${project.value.id}` }]
 }))
 </script>
 
@@ -53,16 +53,7 @@ useHead(() => ({
         <h1><KineticText :text="project.title" immediate /></h1>
         <div class="case-intro">
           <p class="enter">{{ project.description }}</p>
-          <a
-            v-if="project.url"
-            :href="project.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="button button-primary enter"
-          >
-            {{ t('projects.visit', { host: project.host }) }}
-            <UIcon name="i-lucide-external-link" class="size-4" />
-          </a>
+          <ProjectSiteLink :project="project" class="button button-primary enter" />
         </div>
       </header>
 

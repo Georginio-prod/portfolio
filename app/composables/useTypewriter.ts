@@ -8,10 +8,11 @@ const READING_PAUSE = 4500
 const INSTANT_TEXT = /^(?: +|✓[^\n]*)/u
 
 /**
- * Types texts one after the other, in a loop. The first one shows in full on the
- * server and for visitors who ask for reduced motion.
+ * Types texts one after the other, in a loop. The current one shows in full on
+ * the server, and whenever animations are paused or reduced.
  */
 export function useTypewriter(texts: string[]) {
+  const { isPaused } = useMotionPause()
   const textIndex = ref(0)
   const typedLength = ref(texts[0]?.length ?? 0)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -36,12 +37,19 @@ export function useTypewriter(texts: string[]) {
     typeNext()
   }
 
-  onMounted(() => {
+  function start() {
     if (!isMotionAllowed()) return
     typedLength.value = 0
     timer = setTimeout(typeNext, START_DELAY)
-  })
+  }
 
+  function showFullText() {
+    clearTimeout(timer)
+    typedLength.value = texts[textIndex.value]!.length
+  }
+
+  onMounted(start)
+  watch(isPaused, paused => paused ? showFullText() : start())
   onBeforeUnmount(() => clearTimeout(timer))
 
   return { textIndex, typedLength }

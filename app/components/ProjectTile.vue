@@ -6,11 +6,11 @@ defineProps<{ project: Project }>()
 
 <template>
   <NuxtLink :to="`/projects/${project.id}`" class="project-tile" :style="{ '--glow': `var(--${project.accent})` }">
-    <span class="project-tile-frame">
+    <div class="project-tile-frame">
       <ProjectCover :project="project" class="project-tile-cover" />
-    </span>
-    <strong>{{ project.title }}</strong>
-    <span class="project-tile-description">{{ project.description }}</span>
+    </div>
+    <h4>{{ project.title }}</h4>
+    <p>{{ project.description }}</p>
   </NuxtLink>
 </template>
 
@@ -22,7 +22,6 @@ defineProps<{ project: Project }>()
 .project-tile-frame {
   border-radius: 1rem;
   box-shadow: 0 0 0 1px var(--line);
-  display: block;
   overflow: hidden;
   transition: box-shadow 500ms ease, transform 700ms var(--ease-out);
 }
@@ -41,8 +40,7 @@ defineProps<{ project: Project }>()
   transform: scale(1.07);
 }
 
-.project-tile strong {
-  display: block;
+.project-tile h4 {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 500;
@@ -51,9 +49,8 @@ defineProps<{ project: Project }>()
   margin-top: 1.125rem;
 }
 
-.project-tile-description {
+.project-tile p {
   color: var(--text-muted);
-  display: block;
   font-size: 0.9375rem;
   margin-top: 0.375rem;
 }

@@ -10,6 +10,7 @@ const POINTER_EASING = 0.07
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const colorMode = useColorMode()
+const { isPaused } = useMotionPause()
 
 const pointer = { x: 0, y: 0, strength: 0 }
 const pointerGoal = { x: 0, y: 0, strength: 0 }
@@ -105,17 +106,24 @@ function drawStill() {
 
 let stopWatching = () => {}
 
-onMounted(() => {
+function start() {
+  if (isMotionAllowed()) startMoving()
+  else stayStill()
+}
+
+function stop() {
+  pause()
+  stopWatching()
+}
+
+function stayStill() {
+  drawStill()
+  window.addEventListener('resize', drawStill)
+  stopWatching = () => window.removeEventListener('resize', drawStill)
+}
+
+function startMoving() {
   if (!canvas.value) return
-  context = canvas.value.getContext('2d')
-
-  if (!isMotionAllowed()) {
-    drawStill()
-    window.addEventListener('resize', drawStill)
-    stopWatching = () => window.removeEventListener('resize', drawStill)
-    return
-  }
-
   resize()
   // The waves only run while they can be seen.
   const visibility = new IntersectionObserver(([entry]) => entry?.isIntersecting ? play() : pause())
@@ -127,6 +135,16 @@ onMounted(() => {
     window.removeEventListener('resize', resize)
     window.removeEventListener('pointermove', followPointer)
   }
+}
+
+onMounted(() => {
+  context = canvas.value?.getContext('2d') ?? null
+  start()
+})
+
+watch(isPaused, () => {
+  stop()
+  start()
 })
 
 // The palette changes with the theme, once its class is on the page.
@@ -136,10 +154,7 @@ watch(() => colorMode.value, async () => {
   else drawStill()
 })
 
-onBeforeUnmount(() => {
-  pause()
-  stopWatching()
-})
+onBeforeUnmount(stop)
 </script>
 
 <template>

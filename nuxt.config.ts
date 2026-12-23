@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { SITE_URL } from './shared/utils/site'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
   devtools: { enabled: true },
@@ -14,7 +16,7 @@ export default defineNuxtConfig({
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'en',
-    baseUrl: 'https://georginio.w3frame.com',
+    baseUrl: SITE_URL,
     langDir: 'locales',
     // English is always the first-visit default (browser-language auto-detection
     // is off on purpose). The visitor's manual choice is restored from a cookie
@@ -48,24 +50,22 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Komla Etonam Georges EKLOU — Portfolio',
-      htmlAttrs: { lang: 'en' },
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        {
-          name: 'description',
-          content: 'Portfolio of Komla Etonam Georges EKLOU — Full Stack Web & Web3 developer. Projects, skills, experience and CV.'
-        },
-        { property: 'og:title', content: 'Komla Etonam Georges EKLOU — Portfolio' },
-        { property: 'og:description', content: 'Full Stack Web & Web3 developer. Explore selected work, skills and experience.' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:url', content: 'https://georginio.w3frame.com/' },
-        { property: 'og:image', content: 'https://georginio.w3frame.com/profile.jpg' }
+        { property: 'og:url', content: `${SITE_URL}/` },
+        { property: 'og:image', content: `${SITE_URL}/profile.jpg` }
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'canonical', href: 'https://georginio.w3frame.com/' }
+        { rel: 'canonical', href: `${SITE_URL}/` }
+      ],
+      script: [
+        {
+          // Restores a pause of the animations before the first paint. See useMotionPause.ts.
+          innerHTML: "try{if(localStorage.getItem('animations-paused'))document.documentElement.classList.add('is-paused')}catch{}"
+        }
       ]
     }
   }

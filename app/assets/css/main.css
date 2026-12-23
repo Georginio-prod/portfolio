@@ -13,6 +13,7 @@
   --surface-raised: #143346;
   --text: #eef7fa;
   --text-muted: #9db9c5;
+  --text-dim: #7b95a2;
   --accent: var(--aqua);
   --line: rgb(238 247 250 / 0.14);
 
@@ -35,6 +36,7 @@ html.light {
   --surface-raised: #dfeef3;
   --text: #08202e;
   --text-muted: #46636f;
+  --text-dim: #5c727c;
   --accent: #08707a;
   --line: rgb(8 32 46 / 0.14);
 }
@@ -42,6 +44,8 @@ html.light {
 html {
   background: var(--page);
   scroll-behavior: smooth;
+  /* Keeps what the keyboard reaches out from under the fixed header. */
+  scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
 body {
@@ -57,10 +61,6 @@ h2,
 h3 {
   font-family: var(--font-display);
   text-wrap: balance;
-}
-
-section[id] {
-  scroll-margin-top: var(--header-height);
 }
 
 :focus-visible {
@@ -206,6 +206,18 @@ section[id] {
 ::view-transition-group(*) {
   animation-duration: 700ms;
   animation-timing-function: var(--ease-out);
+}
+
+/* The visitor paused the animations (MotionToggle.vue): same result as reduced motion. */
+html.is-paused {
+  scroll-behavior: auto;
+}
+
+html.is-paused *,
+html.is-paused *::before,
+html.is-paused *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,7 +12,7 @@ export function usePointerPosition(target: Ref<HTMLElement | null>) {
   }
 
   function follow(event: PointerEvent) {
-    if (event.pointerType === 'touch' || !target.value) return
+    if (event.pointerType === 'touch' || !target.value || !isMotionAllowed()) return
     const { left, top, width, height } = target.value.getBoundingClientRect()
     place((event.clientX - left) / width * 2 - 1, (event.clientY - top) / height * 2 - 1)
   }
@@ -20,7 +20,6 @@ export function usePointerPosition(target: Ref<HTMLElement | null>) {
   const center = () => place(0, 0)
 
   onMounted(() => {
-    if (!isMotionAllowed()) return
     target.value?.addEventListener('pointermove', follow)
     target.value?.addEventListener('pointerleave', center)
   })

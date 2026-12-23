@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { ExternalLink } from '#components'
+
 const EMAIL = 'etonameklou19@gmail.com'
 
 const { t } = useI18n()
 
 const links = computed(() => [
-  { label: t('contact.phoneLabel'), value: '+228 98 93 85 55', href: 'tel:+22898938555' },
-  { label: 'GitHub', value: 'Georginio-prod', href: 'https://github.com/Georginio-prod' },
-  { label: 'LinkedIn', value: 'Komla Etonam Georges Eklou', href: 'https://www.linkedin.com/in/komla-etonam-georges-eklou-68518b23b/' },
-  { label: 'Frontend Mentor', value: 'Georginio-prod', href: 'https://www.frontendmentor.io/profile/Georginio-prod?tab=solutions' }
+  { label: t('contact.phoneLabel'), value: '+228 98 93 85 55', href: 'tel:+22898938555', isExternal: false },
+  { label: 'GitHub', value: 'Georginio-prod', href: 'https://github.com/Georginio-prod', isExternal: true },
+  { label: 'LinkedIn', value: 'Komla Etonam Georges Eklou', href: 'https://www.linkedin.com/in/komla-etonam-georges-eklou-68518b23b/', isExternal: true },
+  { label: 'Frontend Mentor', value: 'Georginio-prod', href: 'https://www.frontendmentor.io/profile/Georginio-prod?tab=solutions', isExternal: true }
 ])
 </script>
 
@@ -24,13 +26,14 @@ const links = computed(() => [
 
       <ul class="contact-links">
         <li v-for="(link, index) in links" :key="link.label" v-reveal="index">
-          <span>{{ link.label }}</span>
-          <a
+          <span :id="`contact-${index}`">{{ link.label }}</span>
+          <component
+            :is="link.isExternal ? ExternalLink : 'a'"
+            :id="`contact-link-${index}`"
             :href="link.href"
-            :target="link.href.startsWith('http') ? '_blank' : undefined"
-            :rel="link.href.startsWith('http') ? 'noopener noreferrer' : undefined"
+            :aria-labelledby="`contact-${index} contact-link-${index}`"
             class="text-link"
-          >{{ link.value }}</a>
+          >{{ link.value }}</component>
         </li>
       </ul>
     </div>
@@ -84,7 +87,7 @@ const links = computed(() => [
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-.contact-links span {
+.contact-links li > span {
   color: var(--text-muted);
   display: block;
 }

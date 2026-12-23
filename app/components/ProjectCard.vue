@@ -23,7 +23,7 @@ usePointerPosition(card)
         >
           {{ t('projects.viewProject') }}
         </NuxtLink>
-        <ProjectSiteLink :project="project" />
+        <ProjectSiteLink :project="project" class="text-link" />
       </div>
     </div>
 
