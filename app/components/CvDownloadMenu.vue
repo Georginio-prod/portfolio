@@ -56,6 +56,15 @@ const resumes = computed(() => [
   z-index: 10;
 }
 
+/* On a computer the button sits at the bottom of the window: the list opens upwards. */
+@media (min-width: 64.01rem) {
+  .cv-menu-list {
+    bottom: 100%;
+    margin: 0 0 0.375rem;
+    top: auto;
+  }
+}
+
 .cv-menu-list a {
   align-items: center;
   display: flex;

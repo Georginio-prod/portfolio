@@ -27,7 +27,7 @@ et entièrement **rendu côté serveur (SSR)** pour un bon référencement.
 - **Bilinguisme** avec `@nuxtjs/i18n` : sélecteur de langue, choix mémorisé dans un cookie et **restauré avant le rendu** (aucun « flash » ni erreur d'hydratation).
 - **Thème clair / sombre** (Nuxt UI + `colorMode`).
 - **Téléchargement du CV** (PDF FR / EN) via un menu déroulant.
-- **Animations** sans librairie : vagues en canvas qui réagissent au pointeur, textes qui montent lettre par lettre, cartes projet qui s'empilent au scroll, apparition des contenus (`v-reveal`), transition de l'image entre la carte et la page du projet (View Transitions). Tout est désactivé si le visiteur réduit les animations.
+- **Animations** sans librairie : éditeur et terminal qui écrivent du code dans le héros, vagues en canvas près du contact, textes qui montent lettre par lettre, cartes projet qui s'empilent au scroll, apparition des contenus (`v-reveal`), transition de l'image entre la carte et la page du projet (View Transitions). Tout est désactivé si le visiteur réduit les animations.
 - **SEO** : balises meta / Open Graph, canonical, `lang` dynamique.
 
 ## 🛠️ Stack technique
@@ -57,7 +57,8 @@ portfolio/
 │   ├── components/
 │   │   ├── home/                # Sections de l'accueil : Hero, Projects, About, Experience, Contact
 │   │   ├── SiteHeader.vue       # Navigation, langue et thème
-│   │   ├── WaveField.vue        # Vagues animées (canvas)
+│   │   ├── CodeWindow.vue       # Fenêtre où du code s'écrit tout seul (héros)
+│   │   ├── WaveField.vue        # Vagues animées en canvas (contact)
 │   │   ├── KineticText.vue      # Titre animé mot par mot ou lettre par lettre
 │   │   ├── ScrubbedText.vue     # Paragraphe qui s'éclaire au scroll
 │   │   ├── ToolMarquee.vue      # Bandeau défilant des logos d'outils
@@ -71,11 +72,13 @@ portfolio/
 │   ├── composables/
 │   │   ├── useProjects.ts       # ⭐ Source unique de la liste des projets
 │   │   ├── useFailedImages.ts   # Images en échec, à ne plus afficher
-│   │   └── useScrollFrame.ts, useScrollProgress.ts, usePointerPosition.ts  # Défilement et pointeur
+│   │   └── useScrollFrame.ts, useScrollProgress.ts, usePointerPosition.ts, useTypewriter.ts  # Défilement, pointeur, frappe
 │   ├── plugins/
 │   │   ├── restore-locale.ts    # Restaure la langue depuis le cookie (SSR + client)
 │   │   └── reveal.ts            # Directive v-reveal
 │   └── utils/
+│       ├── heroCode.ts          # Code affiché dans le héros
+│       ├── highlight.ts         # Coloration de ce code
 │       ├── tools.ts             # Outils et compétences du bandeau (nom + logo)
 │       └── motion.ts            # Aides communes aux animations
 ├── i18n/locales/{en,fr}.json    # Tous les textes traduits

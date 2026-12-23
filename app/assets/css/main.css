@@ -18,6 +18,7 @@
 
   --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --page-gutter: clamp(1.25rem, 5vw, 5rem);

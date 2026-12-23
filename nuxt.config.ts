@@ -35,7 +35,8 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       { name: 'Unbounded', provider: 'google', weights: ['200 900'], styles: ['normal'] },
-      { name: 'Onest', provider: 'google', weights: ['100 900'], styles: ['normal'] }
+      { name: 'Onest', provider: 'google', weights: ['100 900'], styles: ['normal'] },
+      { name: 'JetBrains Mono', provider: 'google', weights: ['400'], styles: ['normal'] }
     ]
   },
 
