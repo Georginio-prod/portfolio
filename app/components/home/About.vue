@@ -21,7 +21,18 @@ const facts = computed(() => [
   <section id="about" class="about">
     <div class="page-width">
       <h2 class="section-title"><KineticText :text="t('about.heading')" /></h2>
-      <ScrubbedText :text="story" class="about-story" />
+      <div class="about-intro">
+        <ScrubbedText :text="story" class="about-story" />
+        <img
+          v-reveal:curtain
+          src="/profile-cutout.webp"
+          :alt="t('hero.name')"
+          width="1080"
+          height="1160"
+          loading="lazy"
+          class="about-portrait"
+        >
+      </div>
 
       <dl class="about-facts">
         <div v-for="(fact, index) in facts" :key="fact.label" v-reveal="index">
@@ -40,13 +51,29 @@ const facts = computed(() => [
   padding-block: clamp(5rem, 9vw, 8rem);
 }
 
+.about-intro {
+  align-items: start;
+  display: grid;
+  gap: 2rem clamp(2.5rem, 6vw, 6rem);
+  grid-template-columns: 1fr clamp(11rem, 18vw, 16rem);
+  margin-top: 2rem;
+}
+
+.about-portrait {
+  aspect-ratio: 1 / 1.1;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--aqua) 55%, var(--surface-raised)), color-mix(in srgb, var(--azure) 55%, var(--surface-raised)));
+  border-radius: 1.5rem;
+  object-fit: cover;
+  object-position: 50% 0;
+  padding-top: 1.25rem;
+  width: 100%;
+}
+
 .about-story {
   font-size: clamp(1.375rem, 2.9vw, 2.5rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.35;
-  margin-top: 2rem;
-  max-width: 64rem;
 }
 
 .about-facts {
@@ -62,5 +89,15 @@ const facts = computed(() => [
 
 .about-facts dd {
   font-weight: 550;
+}
+
+@media (max-width: 56rem) {
+  .about-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .about-portrait {
+    max-width: 11rem;
+  }
 }
 </style>

@@ -12,18 +12,6 @@ useScrollProgress(hero, { start: 0, end: 0 })
       <div class="hero-glow" />
     </div>
 
-    <div class="hero-stage">
-      <div class="hero-window hero-editor">
-        <CodeWindow :snippets="editorSnippets" has-line-numbers />
-      </div>
-      <div class="hero-portrait">
-        <img src="/profile-cutout.webp" :alt="t('hero.name')" width="1080" height="1160" fetchpriority="high">
-      </div>
-      <div class="hero-window hero-terminal">
-        <CodeWindow :snippets="terminalSnippets" />
-      </div>
-    </div>
-
     <h1 class="hero-name" :aria-label="t('hero.name')">
       <KineticText text="Komla" by="letter" immediate />
       <KineticText text="Eklou" by="letter" immediate class="hero-last-name" />
@@ -38,6 +26,11 @@ useScrollProgress(hero, { start: 0, end: 0 })
       </div>
       <p class="hero-availability enter">{{ t('hero.availability') }}</p>
     </div>
+
+    <div class="hero-stage">
+      <CodeWindow :snippets="editorSnippets" has-line-numbers class="hero-editor" />
+      <CodeWindow :snippets="terminalSnippets" class="hero-terminal" />
+    </div>
   </section>
 </template>
 
@@ -51,7 +44,7 @@ useScrollProgress(hero, { start: 0, end: 0 })
   isolation: isolate;
   justify-content: center;
   min-height: 100svh;
-  padding: calc(var(--header-height) + 0.5rem) var(--page-gutter) 2.5rem;
+  padding: calc(var(--header-height) + 1.5rem) var(--page-gutter) 3rem;
   position: relative;
   text-align: center;
   z-index: 1;
@@ -62,7 +55,7 @@ useScrollProgress(hero, { start: 0, end: 0 })
     linear-gradient(var(--line) 1px, transparent 1px) 50% 0 / 4rem 4rem,
     linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 4rem 4rem;
   inset: 0;
-  mask-image: radial-gradient(ellipse 60% 62% at 50% 42%, black, transparent);
+  mask-image: radial-gradient(ellipse 60% 62% at 50% 55%, black, transparent);
   overflow: hidden;
   position: absolute;
   z-index: -1;
@@ -75,70 +68,16 @@ useScrollProgress(hero, { start: 0, end: 0 })
     radial-gradient(circle at 34% 50%, color-mix(in srgb, var(--aqua) 60%, transparent), transparent 45%),
     radial-gradient(circle at 52% 72%, color-mix(in srgb, var(--azure) 75%, transparent), transparent 50%);
   filter: blur(60px);
-  inset: 4% 18% 22%;
+  inset: 30% 18% 2%;
   opacity: 0.6;
   position: absolute;
 }
 
-/* The portrait in the middle, an editor on its left and a terminal on its right. */
-.hero-stage {
-  align-items: center;
-  display: grid;
-  gap: clamp(0rem, 1vw, 1rem);
-  grid-template-columns: 1fr auto 1fr;
-  max-width: 84rem;
-  width: 100%;
-}
-
-.hero-portrait {
-  height: clamp(15rem, 50svh, 36rem);
-  transform: translate(calc(var(--pointer-x, 0) * 10px), calc(var(--scrolled) * 3rem + var(--pointer-y, 0) * 5px));
-  transition: transform 700ms var(--ease-out);
-}
-
-/* The photo is cut at the shoulders: the mask lets them melt into the page. */
-.hero-portrait img {
-  animation: surface 1400ms 150ms var(--ease-out) both;
-  height: 100%;
-  mask-image:
-    linear-gradient(to bottom, black 55%, transparent 94%),
-    linear-gradient(to right, transparent 1%, black 24%, black 78%, transparent 99%);
-  mask-composite: intersect;
-  max-width: none;
-  width: auto;
-}
-
-/* Both windows face the portrait, and follow the pointer a little. */
-.hero-window {
-  --tilt: 16deg;
-
-  min-width: 0;
-  transform: perspective(70rem) translate(calc(var(--pointer-x, 0) * -14px), calc(var(--scrolled) * -5rem + var(--pointer-y, 0) * -10px)) rotateY(calc(var(--tilt) + var(--pointer-x, 0) * 5deg));
-  transition: transform 700ms var(--ease-out);
-}
-
-.hero-editor > * {
-  animation: slide-in 1300ms 500ms var(--ease-out) both;
-  margin-left: auto;
-  max-width: 24rem;
-}
-
-.hero-terminal {
-  --tilt: -16deg;
-}
-
-.hero-terminal > * {
-  animation: slide-in 1300ms 700ms var(--ease-out) both;
-  max-width: 19rem;
-}
-
 .hero-name {
-  font-size: min(10.4vw, 19svh, 10.5rem);
+  font-size: min(10.4vw, 18svh, 10.5rem);
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 1;
-  margin-top: -0.42em;
-  position: relative;
   transform: translateY(calc(var(--scrolled) * 5rem));
   white-space: nowrap;
 }
@@ -151,8 +90,11 @@ useScrollProgress(hero, { start: 0, end: 0 })
   --kinetic-delay: 220ms;
 }
 
+/* Above the windows, for the menu of the CV button. */
 .hero-copy {
   margin-top: clamp(0.75rem, 2.4svh, 1.5rem);
+  position: relative;
+  z-index: 1;
 }
 
 /* The lines come in after the name. */
@@ -183,7 +125,7 @@ useScrollProgress(hero, { start: 0, end: 0 })
   color: var(--text-muted);
   font-size: 1.0625rem;
   margin: 0.5rem auto 0;
-  max-width: 34rem;
+  max-width: 50rem;
   text-wrap: balance;
 }
 
@@ -204,59 +146,67 @@ useScrollProgress(hero, { start: 0, end: 0 })
   text-wrap: balance;
 }
 
-@keyframes surface {
-  from { opacity: 0; transform: translateY(14%) scale(1.06); }
+/*
+ * The work comes first: an editor, and a terminal over its corner. They lean
+ * back like a screen on a desk, straighten up on scroll and follow the pointer.
+ */
+.hero-stage {
+  --lean: calc(12deg - var(--scrolled) * 30deg);
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin-top: clamp(1.75rem, 5svh, 3rem);
+  max-width: 62rem;
+  transform: perspective(80rem) rotateX(max(0deg, var(--lean))) rotateY(calc(var(--pointer-x, 0) * 4deg));
+  transform-origin: 50% 100%;
+  transition: transform 700ms var(--ease-out);
+  width: 100%;
+}
+
+.hero-editor,
+.hero-terminal {
+  animation: slide-in 1300ms 650ms var(--ease-out) both;
+  grid-row: 1;
+}
+
+.hero-editor {
+  --code-size: 0.9375rem;
+
+  grid-column: 1 / span 8;
+}
+
+.hero-terminal {
+  align-self: end;
+  animation-delay: 900ms;
+  grid-column: 8 / -1;
+  margin-bottom: -1.75rem;
 }
 
 @keyframes slide-in {
-  from { opacity: 0; transform: translateY(5rem); }
+  from { opacity: 0; transform: translateY(6rem); }
 }
 
 @keyframes drift {
   to { transform: translate(5%, 6%) scale(1.15) rotate(14deg); }
 }
 
-/* On a short laptop screen, the buttons must still show without scrolling. */
-@media (min-width: 64.01rem) and (max-height: 46rem) {
-  .hero-portrait {
-    height: 38svh;
-  }
-
-  .hero-window {
-    --code-size: 0.6875rem;
-  }
-}
-
-/* No room on the sides: the editor goes under the text and the terminal leaves. */
-@media (max-width: 64rem) {
-  .hero-stage {
-    display: contents;
-  }
-
-  .hero-portrait {
-    height: min(88vw, 48svh);
-  }
-
+@media (max-width: 56rem) {
   .hero-name {
     font-size: min(11.6vw, 7rem);
   }
 
-  .hero-window {
-    margin-top: 2.5rem;
-    max-width: 24rem;
-    order: 1;
-    transform: none;
-    width: 100%;
+  .hero-stage {
+    display: block;
+  }
+
+  .hero-editor {
+    --code-size: clamp(0.6875rem, 3.1vw, 0.875rem);
   }
 
   .hero-terminal {
-    display: none;
-  }
-}
-
-@media (max-width: 24rem) {
-  .hero-window {
-    --code-size: 0.6875rem;
+    margin: -1rem 0 0 auto;
+    position: relative;
+    width: min(100%, 17rem);
   }
 }
 </style>
